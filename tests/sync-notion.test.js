@@ -234,3 +234,70 @@ test('unchanged legacy articles gain stable page identities without republishing
   });
   assert.equal(fs.readFileSync(file, 'utf8'), original.replace('notion_hash:', 'notion_id: page-1\nnotion_hash:'));
 });
+
+test('missing Notion permalink generates an ASCII fallback and writes it back to Notion', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blog-permalink-fallback-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const { generateFallbackPermalink } = require('../tools/sync-notion');
+  assert.equal(
+    generateFallbackPermalink('个人产品开发的工具分工：Notion、Figma、GitHub 和 Google Tasks', '12345678-abcd-ef00-0000-000000000000'),
+    'notion-figma-github-google-tasks-123456'
+  );
+  assert.equal(
+    generateFallbackPermalink('量化的基本原理', 'abcdef12-0000-0000-0000-000000000000'),
+    'post-abcdef'
+  );
+
+  const updates = [];
+  const newPage = {
+    id: '12345678-abcd-ef00-0000-000000000000',
+    created_time: '2026-11-29T10:00:00Z',
+    properties: {
+      '名称': { title: [{ plain_text: '个人产品开发的工具分工：Notion、Figma、GitHub 和 Google Tasks' }] },
+      '状态': { status: { name: '完成' } },
+      'permalink': { rich_text: [] },
+    },
+  };
+  await main({
+    postsDir: dir,
+    queryDatabase: async () => [newPage],
+    getPageBlocks: async () => [],
+    processPage: (...args) => processPage(...args, { postsDir: dir }),
+    notionAPI: async (url, body, method) => updates.push({ url, body, method }),
+  });
+
+  const mdPath = path.join(dir, `${slugify('个人产品开发的工具分工：Notion、Figma、GitHub 和 Google Tasks')}.md`);
+  const md = fs.readFileSync(mdPath, 'utf8');
+  assert.match(md, /^permalink: "notion-figma-github-google-tasks-123456"$/m);
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].method, 'PATCH');
+  assert.equal(updates[0].body.properties['permalink'].rich_text[0].text.content, 'notion-figma-github-google-tasks-123456');
+});
+
+test('existing Notion permalink is preserved without overwriting', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blog-permalink-custom-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const updates = [];
+  const customPage = {
+    id: '12345678-abcd-ef00-0000-000000000000',
+    created_time: '2026-11-29T10:00:00Z',
+    properties: {
+      '名称': { title: [{ plain_text: '个人产品开发的工具分工：Notion、Figma、GitHub 和 Google Tasks' }] },
+      '状态': { status: { name: '完成' } },
+      'permalink': { rich_text: [{ plain_text: 'my-custom-slug' }] },
+    },
+  };
+  await main({
+    postsDir: dir,
+    queryDatabase: async () => [customPage],
+    getPageBlocks: async () => [],
+    processPage: (...args) => processPage(...args, { postsDir: dir }),
+    notionAPI: async (url, body, method) => updates.push({ url, body, method }),
+  });
+
+  const mdPath = path.join(dir, `${slugify('个人产品开发的工具分工：Notion、Figma、GitHub 和 Google Tasks')}.md`);
+  const md = fs.readFileSync(mdPath, 'utf8');
+  assert.match(md, /^permalink: "my-custom-slug"$/m);
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].body.properties['permalink'], undefined);
+});

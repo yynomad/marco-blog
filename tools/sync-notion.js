@@ -192,6 +192,16 @@ function slugify(text) {
     || 'untitled';
 }
 
+/** 当 Notion 未填写 permalink 时，生成纯 ASCII 且稳定的兜底 permalink */
+function generateFallbackPermalink(title, pageId) {
+  const shortId = (pageId || '').replace(/-/g, '').slice(0, 6).toLowerCase() || 'post';
+  const asciiSlug = (title || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return asciiSlug ? `${asciiSlug}-${shortId}` : `post-${shortId}`;
+}
+
 /** 获取今天的日期 */
 function today() {
   return new Date().toISOString().split('T')[0];
@@ -466,8 +476,14 @@ async function main(services = {}) {
     const slug = slugify(title);
     const customPermalink = page.properties['permalink']?.rich_text?.map(part => part.plain_text).join('').trim();
     const existingPath = path.join(postsDir, `${slug}.md`);
+    const existing = fs.existsSync(existingPath) ? fs.readFileSync(existingPath, 'utf8') : null;
+    const existingPermalink = existing ? frontmatterValue(existing, 'permalink') : '';
+    const generatedPermalink = !customPermalink && (pageStatus === '完成' || !existing || Boolean(existingPermalink))
+      ? generateFallbackPermalink(title, page.id)
+      : '';
+    const effectivePermalink = customPermalink || generatedPermalink;
     const cleanup = () => removeStalePosts(postsDir, {
-      filename: `${slug}.md`, pageId: page.id, permalink: customPermalink, activeFiles,
+      filename: `${slug}.md`, pageId: page.id, permalink: effectivePermalink, activeFiles,
     });
 
     // 获取内容并计算哈希
@@ -484,9 +500,8 @@ async function main(services = {}) {
     // 对于"已同步"状态的文章，检查哈希是否变化
     if (pageStatus === '已同步') {
       const storedHash = readHash(slug);
-      const existing = fs.existsSync(existingPath) ? fs.readFileSync(existingPath, 'utf8') : null;
       const repairImages = existing && hasTemporaryNotionImages(existing);
-      const sameMetadata = !existing || (frontmatterValue(existing, 'permalink') === (customPermalink || '')
+      const sameMetadata = !existing || (frontmatterValue(existing, 'permalink') === (effectivePermalink || '')
         && frontmatterValue(existing, 'title') === title);
       if (storedHash && storedHash === contentHash && sameMetadata && !repairImages) {
         if (existing) {
@@ -517,12 +532,12 @@ async function main(services = {}) {
 
     try {
       const filepath = await savePage(page.id, title, page.created_time, blocks, contentHash);
-      // 如果 Notion 有填 permalink 列，写入 frontmatter
-      if (customPermalink && filepath) {
-        let content = require('fs').readFileSync(filepath, 'utf-8');
-        content = content.replace(/^date:/m, `permalink: ${JSON.stringify(customPermalink)}\ndate:`);
-        require('fs').writeFileSync(filepath, content, 'utf-8');
-        console.log(`  🔗 已添加 permalink: ${customPermalink}`);
+      // 如果有 permalink（Notion 已填或兜底生成），写入 frontmatter
+      if (effectivePermalink && filepath) {
+        let content = fs.readFileSync(filepath, 'utf-8');
+        content = content.replace(/^date:/m, `permalink: ${JSON.stringify(effectivePermalink)}\ndate:`);
+        fs.writeFileSync(filepath, content, 'utf-8');
+        console.log(`  🔗 已添加 permalink: ${effectivePermalink}`);
       }
       if (filepath) cleanup();
     } catch (err) {
@@ -531,14 +546,18 @@ async function main(services = {}) {
       continue;
     }
 
-    // 同步完成后把状态改为 "已同步"，不再重复处理
+    // 同步完成后把状态改为 "已同步"，不再重复处理；若兜底生成了 permalink，一并回写到 Notion
     try {
-      await updatePage(`/pages/${page.id}`, {
-        properties: {
-          '状态': { status: { name: '已同步' } },
-          '发布状态': { select: { name: '待发布' } },
-        },
-      }, 'PATCH');
+      const properties = {
+        '状态': { status: { name: '已同步' } },
+        '发布状态': { select: { name: '待发布' } },
+      };
+      if (generatedPermalink) {
+        properties['permalink'] = {
+          rich_text: [{ type: 'text', text: { content: generatedPermalink } }],
+        };
+      }
+      await updatePage(`/pages/${page.id}`, { properties }, 'PATCH');
     } catch (err) {
       // 只是标记状态，失败了不影响文章同步结果
       console.error(`  ⚠️  状态标记失败: ${err.message}`);
@@ -555,4 +574,4 @@ if (require.main === module) main().catch(err => {
   process.exit(1);
 });
 
-module.exports = { main, computeContentHash, slugify, processPage, blocksToMarkdown };
+module.exports = { main, computeContentHash, slugify, generateFallbackPermalink, processPage, blocksToMarkdown };
