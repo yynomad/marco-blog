@@ -2,6 +2,9 @@
   function normalizePath(raw) {
     if (!raw) return '';
     var path = String(raw).split('#')[0].split('?')[0];
+    try {
+      path = decodeURIComponent(path);
+    } catch (e) {}
     if (path.charAt(0) !== '/') path = '/' + path;
     path = path.replace(/\/{2,}/g, '/').replace(/\/index\.html$/i, '/');
     if (path.length > 1 && path.charAt(path.length - 1) === '/') {
