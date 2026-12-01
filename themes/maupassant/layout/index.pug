@@ -16,6 +16,10 @@ block content
         a(href=url_for(post.path))
           +title(post)
       .post-meta= post.date.format(config.date_format)
+        if theme.views_counter == true
+          span.post-views(data-view-path=url_for(post.path), data-view-mode='read', style='display:none;')= ' | '
+            span.post-views-count
+            span= ' ' + __('Hits')
       if theme.disqus.enable == true
         a.disqus-comment-count(data-disqus-identifier=post.path, href=url_for(post.path) + '#disqus_thread')
       if theme.changyan

@@ -57,6 +57,20 @@ twikoo: ## See: https://twikoo.js.org
   envId: ## Tencent CloudBase envId
   region: ## Tencent CloudBase region, e.g. ap-shanghai
   path: ## Article path, e.g. window.location.pathname
+giscus: ## See: https://giscus.app
+  enable: true
+  repo: yynomad/marco-blog
+  repo_id: R_kgDOSLHO4g
+  category: Announcements
+  category_id: DIC_kwDOSLHO4s4DMYG9
+  mapping: pathname
+  strict: 0
+  reactions_enabled: 1
+  emit_metadata: 0
+  input_position: top
+  theme: preferred_color_scheme
+  lang: zh-CN
+  loading: lazy
 
 google_search: true ## Use Google search, true/false.
 baidu_search: false ## Use Baidu search, true/false.
@@ -71,6 +85,7 @@ show_category_count: false ## If you want to show the count of categories in the
 toc_number: true ## If you want to add list number to toc please set the value to true.
 shareto: false ## If you want to use the share button please set the value to true, and you must have hexo-helper-qrcode installed.
 busuanzi: false ## If you want to use Busuanzi page views please set the value to true.
+views_counter: true ## Use same-origin Cloudflare Worker + D1 page views counter.
 wordcount: false ## If you want to display the word counter and the reading time expected to spend of each post please set the value to true, and you must have hexo-wordcount installed.
 widgets_on_small_screens: false ## Set to true to enable widgets on small screens.
 canvas_nest:

@@ -1,13 +1,27 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "marco-blog",
+  "main": "worker/index.js",
   "compatibility_date": "2026-05-23",
   "observability": {
     "enabled": true
   },
   "assets": {
-    "directory": "public"
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
   },
+  // Create a D1 database named "marco-blog-views" in Cloudflare Dashboard,
+  // then uncomment and fill in database_id to persist view counts:
+  // "d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "marco-blog-views",
+  //     "database_id": "<your-d1-database-id>"
+  //   }
+  // ],
   "compatibility_flags": [
     "nodejs_compat"
   ]
