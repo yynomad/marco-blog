@@ -24,4 +24,8 @@ block content
                 span.date= post.date.format('MM-DD')
                 a(href=url_for(post.path), title=post.title)
                   +title(post)
+                if theme.views_counter == true
+                  span.post-views(data-view-path=url_for(post.path), data-view-mode='read', style='display:none;color:#888;font-size:0.85em;margin-left:0.5em;')
+                    span.post-views-count
+                    span= ' ' + __('Hits')
   include _partial/paginator.pug
