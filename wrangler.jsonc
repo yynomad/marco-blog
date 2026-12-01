@@ -1,13 +1,25 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "marco-blog",
+  "main": "worker/index.js",
   "compatibility_date": "2026-05-23",
   "observability": {
     "enabled": true
   },
   "assets": {
-    "directory": "public"
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "marco-blog-views",
+      "database_id": "11a36ea4-8817-42b6-be42-2faa6642c8dd"
+    }
+  ],
   "compatibility_flags": [
     "nodejs_compat"
   ]
