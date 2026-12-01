@@ -3,7 +3,7 @@ title: "Cloudflare Workers + EdgeTunnel：原理、流量走向与日本节点"
 permalink: "edgetunnel-workers-guide"
 date: 2026-11-22
 notion_id: 420f66ff-04f8-81d1-9c82-edd95f520608
-notion_hash: 6e82101fc49ef4e8bd8ff313106788cf
+notion_hash: eb3455d169223d2728ae7e4d4330bab2
 tags:
 categories:
 ---
@@ -99,8 +99,3 @@ Oracle + Xray 的核心是“我有一台服务器，自己管理上面的 Xray�
 
 如果你想先了解另一种自建方式，可以接着看：Oracle 免费服务器搭建双节点。
 
-## 参考资料
-
-- EdgeTunnel 官方仓库与部署说明
-- Cloudflare 关于 Anycast IP 的说明
-- CloudflareSpeedTest 官方参数说明
