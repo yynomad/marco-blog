@@ -13,15 +13,13 @@
       "/api/*"
     ]
   },
-  // Create a D1 database named "marco-blog-views" in Cloudflare Dashboard,
-  // then uncomment and fill in database_id to persist view counts:
-  // "d1_databases": [
-  //   {
-  //     "binding": "DB",
-  //     "database_name": "marco-blog-views",
-  //     "database_id": "<your-d1-database-id>"
-  //   }
-  // ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "marco-blog-views",
+      "database_id": "11a36ea4-8817-42b6-be42-2faa6642c8dd"
+    }
+  ],
   "compatibility_flags": [
     "nodejs_compat"
   ]
