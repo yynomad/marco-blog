@@ -4,9 +4,9 @@
 
 # Site
 title: 小远的blog
-subtitle: ''
-description: ''
-keywords:
+subtitle: 'AI Agent、后端工程与独立开发实践'
+description: '记录 AI Agent、云原生后端、Cloudflare、自动化工具与个人产品开发的实战笔记。'
+keywords: AI Agent,后端开发,Cloudflare,Hexo,独立开发,技术博客
 author: 姚远
 language: zh-CN
 timezone: ''
