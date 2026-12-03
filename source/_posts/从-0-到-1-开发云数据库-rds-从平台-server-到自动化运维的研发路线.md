@@ -3,7 +3,7 @@ title: "从 0 到 1 开发云数据库 RDS：从平台 Server 到自动化运维
 permalink: "rds-platform-from-zero"
 date: 2026-11-12
 notion_id: 416f66ff-04f8-818e-a1d8-fd26a5b57dfe
-notion_hash: dda61c4896f6b7d58f34ad4a03112c83
+notion_hash: 9a016c2aaf3ffcc03f26ec0b81d4eb59
 tags:
 categories:
 ---

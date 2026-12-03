@@ -3,7 +3,7 @@ title: "别让 Google Cloud 赠金过期：零成本开台湾服务器 + Vertex 
 permalink: "google-cloud-credits-taiwan-vps-and-vertex-ai"
 date: 2026-11-26
 notion_id: 424f66ff-04f8-81e5-8c78-e43bcba96f55
-notion_hash: 2d64422b0c4d605ef0f1eb7af6af4c94
+notion_hash: 203ec51d4914a6670ed7331848c5045b
 tags:
 categories:
 ---
@@ -14,7 +14,7 @@ categories:
 
 Google 每个月都会通过 Developer Program 给订阅用户发放 Google Cloud 赠金，并且还能叠加新用户的 300 美元免费试用金。以 Ultra 5x 为例，第一个月手里直接就有 340 美元额度可用。而且就算下个月退订了会员，已经发到账上的月度赠金也不会被收回，照样有整整 1 年有效期。
 
-![](https://img.heyyao.com/2026/11/52ff31de2bf3617bd30a9622b077ab57.png)
+![](https://img.heyyao.com/2026/12/52ff31de2bf3617bd30a9622b077ab57.png)
 
 这笔钱除了可以零成本从零开一台台湾原生服务器（再把 SSH 权限交给 Claude Code / Agent 自动运维），还可以搭配 google-genai SDK 的 vertexai=True，在自己写 Python / Go 跑批量任务时直接消耗 GCP 赠金、享受更高的生产级并发。
 
@@ -27,7 +27,7 @@ Google 每个月都会通过 Developer Program 给订阅用户发放 Google Clou
 你能拿到的额度一共分两笔，可以打进同一个 Google Cloud 结算账号里合并使用：
 
 1. Google AI 订阅自带的月度赠金（通过 Google Developer Program 按月发放）：
-![](https://img.heyyao.com/2026/11/1b8933fc9d8edbb4d987baf9e79537a1.jpeg)
+![](https://img.heyyao.com/2026/12/1b8933fc9d8edbb4d987baf9e79537a1.jpeg)
 
 1. Google Cloud 新用户免费试用金：一次性发放 300 美元（或等值外币，如约 ¥46,878 日元），有效期 90 天。
 ### 方式一：直接在 AI Studio 一键领取（最省事）
@@ -127,13 +127,13 @@ Go 的 google.golang.org/genai SDK 同理，在配置里把 Backend 设为 genai
 
 正式开机前先把账单警报拉上。打开 Google Cloud 控制台，进入左侧「结算」页面，点下方的「预算和上限」，再点右侧「新建」。
 
-![](https://img.heyyao.com/2026/11/a73c794f89b616d168f80333d4e3b1f9.jpeg)
+![](https://img.heyyao.com/2026/12/a73c794f89b616d168f80333d4e3b1f9.jpeg)
 
 ### 1. 定义：选「仅提醒」，别碰支出上限
 
 保持勾选仅提醒（适用于所有服务），填一个预算名称后点下一步。
 
-![](https://img.heyyao.com/2026/11/241777acf2223f32832a835c8fa26a7d.jpeg)
+![](https://img.heyyao.com/2026/12/241777acf2223f32832a835c8fa26a7d.jpeg)
 
 > 不要勾选「强制执行支出上限」——该功能只支持 Cloud Run、Cloud Run Functions、Gemini API 和 Vertex AI，且每个预算只能盯单个项目里的一项服务，管不到虚拟机和流量费。
 
@@ -141,7 +141,7 @@ Go 的 google.golang.org/genai SDK 同理，在配置里把 Backend 设为 genai
 
 时间范围选「自定义范围」，开始日期保留默认的年初不动，勾选「无结束日期」，项目和服务保持全选。最底下「节省的费用」一栏，把「节省计划」和「其他节省」两个勾全部去掉。
 
-![](https://img.heyyao.com/2026/11/4ac6feb58feda9a2b27a48b8670cd08c.jpeg)
+![](https://img.heyyao.com/2026/12/4ac6feb58feda9a2b27a48b8670cd08c.jpeg)
 
 为什么必须去掉？
 试用金和订阅赠金在账单系统里都算作「其他节省」。一旦勾上，系统统计的是抵扣完赠金后的自付净额（永远为 0），哪怕 340 美元快烧光了也不会发邮件提醒。开始日期也不要手改到注册当天，避免因为美国太平洋时间时差漏算前几个小时的开销。
@@ -150,11 +150,11 @@ Go 的 google.golang.org/genai SDK 同理，在配置里把 Backend 设为 genai
 
 预算类型选「指定金额」，目标金额填入总额（例如 340）。
 
-![](https://img.heyyao.com/2026/11/5e77fc5870d1a98c70fbda23538a0009.jpeg)
+![](https://img.heyyao.com/2026/12/5e77fc5870d1a98c70fbda23538a0009.jpeg)
 
 提醒阈值建议设为 50%、90%、100%（也可以再加一档 25%），触发对象选「实际支出」，勾选下方的向结算管理员和用户发送邮件提醒，点「完成」即可。
 
-![](https://img.heyyao.com/2026/11/88044d68b0d5ed2389503e78b7fe0c35.jpeg)
+![](https://img.heyyao.com/2026/12/88044d68b0d5ed2389503e78b7fe0c35.jpeg)
 
 ---
 
@@ -162,21 +162,21 @@ Go 的 google.golang.org/genai SDK 同理，在配置里把 Backend 设为 genai
 
 回到控制台首页，确认左上角当前项目是 My First Project。点开左上角导航菜单，找到 Compute Engine → 虚拟机实例。
 
-![](https://img.heyyao.com/2026/11/4a37f0332b876c783c55edf7a5cb6894.jpeg)
+![](https://img.heyyao.com/2026/12/4a37f0332b876c783c55edf7a5cb6894.jpeg)
 
 新账号第一次进入需要先启用 Compute Engine API，直接点击「启用」并等待 1~2 分钟初始化完成。
 
-![](https://img.heyyao.com/2026/11/6513780ab4a233136c6a412533661b66.jpeg)
+![](https://img.heyyao.com/2026/12/6513780ab4a233136c6a412533661b66.jpeg)
 
 进入虚拟机实例列表后，点击「创建实例」。表单只需要改以下四处，其余保持默认：
 
-![](https://img.heyyao.com/2026/11/f7526a05c4872e79b7be4cdf9fa4dcfa.jpeg)
+![](https://img.heyyao.com/2026/12/f7526a05c4872e79b7be4cdf9fa4dcfa.jpeg)
 
 ### 1. 机器配置：锁定台湾与 E2 机型
 
 名称保持默认或改成 tw-1。区域下拉选择 asia-east1（台湾），可用区保持不限或选 asia-east1-b。机器类型在「通用」下选 E2 系列，预设规格选 e2-medium（2 vCPU、4 GB 内存）。
 
-![](https://img.heyyao.com/2026/11/8c02b7b5a2a149bcd7d6f14c1249c344.jpeg)
+![](https://img.heyyao.com/2026/12/8c02b7b5a2a149bcd7d6f14c1249c344.jpeg)
 
 > 注意：右侧估算值（20 GB 磁盘约 $30.32）不包含公网 IPv4（约 $3.65 / 月）和出站流量费，算账时记得加上。
 
@@ -184,19 +184,19 @@ Go 的 google.golang.org/genai SDK 同理，在配置里把 Backend 设为 genai
 
 点左侧「操作系统和存储空间」→「更改」，操作系统选 Debian，版本选 Debian GNU/Linux 13 (trixie)，启动磁盘保持「平衡的永久性磁盘」，大小改为 20 GB，点「选择」确认。
 
-![](https://img.heyyao.com/2026/11/a40377994c13fa9aa24a7e05a8042fac.jpeg)
+![](https://img.heyyao.com/2026/12/a40377994c13fa9aa24a7e05a8042fac.jpeg)
 
 ### 3. 数据保护：关掉备份省快照费
 
 切到左侧「数据保护」，把备份改为无备份，避免后台自动打快照消耗额度。
 
-![](https://img.heyyao.com/2026/11/f61b62be7605f3c35f3d74f5c0618ff5.jpeg)
+![](https://img.heyyao.com/2026/12/f61b62be7605f3c35f3d74f5c0618ff5.jpeg)
 
 ### 4. 网络：确认临时 IP 与网络服务层级
 
 切到左侧「网络」，需要建站就勾选 HTTP / HTTPS 防火墙，只跑工具可以不勾。展开 default 网络接口，确认外部 IPv4 为「临时」，底部的 Network Service Tier（网络服务层级） 按方案选择（求稳选「高级」，求每月 200 GB 免费流量选「标准」）。
 
-![](https://img.heyyao.com/2026/11/d52f8a0cb626993b7eed071d4b4d6c3e.jpeg)
+![](https://img.heyyao.com/2026/12/d52f8a0cb626993b7eed071d4b4d6c3e.jpeg)
 
 全部核对完毕点击「创建」，等待约半分钟，列表亮起绿勾并分配外部 IP 后就正式落地了。
 
@@ -218,10 +218,10 @@ sudo apt update && sudo apt upgrade -y
 
 1. 让 AI 生成 SSH 密钥：对本地 Claude Code 说「帮我生成一个连服务器用的 SSH 密钥」，它会生成类似命令并返回整行公钥：
 1. 进入虚拟机修改页面：在 Cloud 控制台点进虚拟机详情页，点击顶部「修改」按钮。
-![](https://img.heyyao.com/2026/11/12c3c368b7cb775ca1a70c71bc4335ee.jpeg)
+![](https://img.heyyao.com/2026/12/12c3c368b7cb775ca1a70c71bc4335ee.jpeg)
 
 1. 添加公钥：翻到「安全和访问 → SSH 密钥」，点「+ 添加项」，完整粘贴从 ssh-ed25519 开头到末尾用户名的整行公钥，滑到底部点「保存」。
-![](https://img.heyyao.com/2026/11/52ef1c49f731045624da902979081df8.jpeg)
+![](https://img.heyyao.com/2026/12/52ef1c49f731045624da902979081df8.jpeg)
 
 1. 把外部 IP 发给 AI 连接：AI 会用私钥自动连接服务器干活：
 ---

@@ -3,7 +3,7 @@ title: "RDS 高可用为什么难：从 Sentinel、GTID 选主到 Failover 自�
 permalink: "rds-ha-failover-design"
 date: 2026-11-12
 notion_id: 416f66ff-04f8-8142-b444-f773ef11d037
-notion_hash: d56af5573e33ec4fd8fb6f3e64e68539
+notion_hash: 4b9becafbacb4f651f874f7263f6857b
 tags:
 categories:
 ---

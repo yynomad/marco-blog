@@ -3,7 +3,7 @@ title: "Google Flow 全流程实操指南：从零制作多角色 AI 日漫对�
 permalink: "google-flow-anime-dialogue-guide"
 date: 2026-11-26
 notion_id: 424f66ff-04f8-81e7-a43f-cd4045ec46ca
-notion_hash: 691e37bb9cbaca0e7b3fd70e5d38bd8a
+notion_hash: 11df088f8a9a9426ef6d0602321497fd
 tags:
 categories:
 ---
@@ -41,7 +41,7 @@ Subtitles: Display clean, crisp black-outlined bilingual subtitles centered at t
 
 1. 必须锁死纯白背景：角色设定 Prompt 里一定要加上 ISOLATED ON A PLAIN SOLID PURE WHITE STUDIO BACKGROUND, no room, no desk, no office。在我们的真实测试中，第一版角色图背后带了办公桌和电脑，结果生成食堂对话时模型把办公室背景“顺手带进了食堂”；换成纯白底三视图后，背景串场问题彻底消失。
 1. 绑定声线（Select Voice）与表演设定：
-![纯白底角色三视图与声线锁定](https://img.heyyao.com/2026/11/179520640d1c0fb2a114f04ca8dd149c.png)
+![纯白底角色三视图与声线锁定](https://img.heyyao.com/2026/12/179520640d1c0fb2a114f04ca8dd149c.png)
 
 ### 第三步：单独生成一张纯净的场景底图（图片 模式）
 
@@ -62,13 +62,13 @@ Subtitles: Display clean, crisp black-outlined bilingual subtitles centered at t
 下面是我们在实操中踩过的真实对比截图：
 
 1. Veo 3.1 - Lite 触发单音频素材上限：@Noda 被降级成纯文本，导致画面右下角印出了多余的 "Noda" 字样，且没有绑定女角色外观。
-![Veo 3.1 Lite 单音频素材限制导致文字水印](https://img.heyyao.com/2026/11/942bd844fa88c932acacf760bc667885.png)
+![Veo 3.1 Lite 单音频素材限制导致文字水印](https://img.heyyao.com/2026/12/942bd844fa88c932acacf760bc667885.png)
 
 1. Omni 1.2 Flash + 带办公室背景的旧角色图：双人同框和双语字幕都非常漂亮，但因为旧角色图带了电脑桌，背景串场成了办公室。
-![Omni 1.2 Flash 双角色直出字幕但旧角色图带出办公室背景](https://img.heyyao.com/2026/11/eb0ff3ff51109090ef818231fd3fc26f.png)
+![Omni 1.2 Flash 双角色直出字幕但旧角色图带出办公室背景](https://img.heyyao.com/2026/12/eb0ff3ff51109090ef818231fd3fc26f.png)
 
 1. 最终正确配方（Omni 1.2 Flash + 纯白底角色 + 食堂底图）：三件套同时挂载后，人物、纯食堂场景、对口型日语配音和底部描边双语字幕一次到位！
-![纯白底角色 + 食堂底图三件套锁定成功](https://img.heyyao.com/2026/11/69007d2ae87d8751c0314ac15789cdec.png)
+![纯白底角色 + 食堂底图三件套锁定成功](https://img.heyyao.com/2026/12/69007d2ae87d8751c0314ac15789cdec.png)
 
 ### 第五步：按标准公式逐镜生成（8 秒/镜）
 
@@ -80,7 +80,7 @@ Subtitles: Display clean, crisp black-outlined bilingual subtitles centered at t
 
 如果前后镜头需要连贯，在下一镜开头加上 Continue directly in the same bright Japanese company cafeteria。
 
-![主画布多资产组合提交界面](https://img.heyyao.com/2026/11/6477e504ab164e5f750633d0e0cedd27.png)
+![主画布多资产组合提交界面](https://img.heyyao.com/2026/12/6477e504ab164e5f750633d0e0cedd27.png)
 
 > 防误读小技巧：如果遇到日本地名、人名或难读汉字，可以在台词里直接写成平假名（例如 りゅうこしゅぞうの さとうさん），能大幅降低模型念错多音字的概率。
 
@@ -91,7 +91,7 @@ Subtitles: Display clean, crisp black-outlined bilingual subtitles centered at t
 1. 按顺序排入时间线：把 Shot 1 → Shot 8 依次添加到时间线，即可直接全片预览。
 1. 0 点数裁剪多余尾音：我们在第 2 镜中发现野田说完台词后多了一小段空白背景音乐，直接用 Flow 时间线里的 拆分片段 功能在说完台词后 0.35 秒处切开，删掉尾部多余片段，不花任何点数就完成了节奏修剪。
 1. 补充背景音乐与导出：可在顶部 Flow Music 配一段轻柔背景音，最后点击右上角 下载场景 直接导出完整 MP4。
-![Scenes 时间线拼装 9 段完整成片](https://img.heyyao.com/2026/11/0329ec80115ba6220894054b2ec801ee.png)
+![Scenes 时间线拼装 9 段完整成片](https://img.heyyao.com/2026/12/0329ec80115ba6220894054b2ec801ee.png)
 
 ## 三、Google Flow 点数机制与省钱策略
 
@@ -99,7 +99,7 @@ Subtitles: Display clean, crisp black-outlined bilingual subtitles centered at t
 
 1. 每日免费重置点数（50 点/天）：所有用户每天首次生成时会刷新 50 点，当天不用完会清零、不累加，系统会优先消耗这部分点数。
 1. Google AI Pro 月度点数（1,000 点/月）：按订阅周期每月重置一次。
-![Google Flow 每日点数重置与消耗明细](https://img.heyyao.com/2026/11/a7c5aede4d21793ae8a564a0999870f5.png)
+![Google Flow 每日点数重置与消耗明细](https://img.heyyao.com/2026/12/a7c5aede4d21793ae8a564a0999870f5.png)
 
 省点数建议：
 

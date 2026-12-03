@@ -3,7 +3,7 @@ title: "个人产品开发的工具分工：Notion、Figma、GitHub 和 Google T
 permalink: "notion-figma-github-google-tasks-425f66"
 date: 2026-11-27
 notion_id: 425f66ff-04f8-8154-980b-d861573250ac
-notion_hash: 8fe4fc60acfe3c6f7308fbd62ecfdfab
+notion_hash: b5b4e868a96472e49485e7eb1c9370fa
 tags:
 categories:
 ---

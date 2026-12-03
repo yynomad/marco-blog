@@ -3,7 +3,7 @@ title: "从 Go 后端到 Agent：我的 LangChain 与 LangGraph 六课笔记"
 permalink: "langgraph-lessons"
 date: 2026-11-05
 notion_id: 40ff66ff-04f8-8146-9a85-ebd2f323eb67
-notion_hash: 043988af947b314a3528747dc236f786
+notion_hash: cb513d6c62feedb40ecdae56b13aed21
 tags:
 categories:
 ---

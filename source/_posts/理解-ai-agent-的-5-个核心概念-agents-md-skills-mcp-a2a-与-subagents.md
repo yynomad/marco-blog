@@ -3,7 +3,7 @@ title: "理解 AI Agent 的 5 个核心概念：AGENTS.md、Skills、MCP、A2A �
 permalink: "AI-Agent-5-terms"
 date: 2026-11-05
 notion_id: 40ff66ff-04f8-8196-b57e-cdeda4edb7a4
-notion_hash: 71761d2e78b5ef12375635b5ba9728f1
+notion_hash: 94b6ad57016003935fc9f6bf582f32a0
 tags:
 categories:
 ---
