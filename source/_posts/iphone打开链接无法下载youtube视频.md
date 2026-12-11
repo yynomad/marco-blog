@@ -2,7 +2,7 @@
 title: "iPhone打开链接无法下载youtube视频"
 date: 2025-01-11
 notion_id: 178f66ff-04f8-8046-9d70-e8e068824c5b
-notion_hash: d000e15b625e10107979eff04aa35022
+notion_hash: f0804c7ec983473cb498734efd93e051
 tags:
 categories:
 ---
@@ -25,5 +25,5 @@ iPhone或者iPad等iOS设备打开youtube链接后，右下角没有下载按钮
 
 3. 成功提取后，选择要保存的视频清晰度，然后点击「保存到相册」按钮即可。（如果是图集也支持一键批量保存到相册）
 
-![](https://img.heyyao.com/2026/10/4fdbb3559a441d476f940f5527f3581a.png)
+![](https://img.heyyao.com/2026/12/4fdbb3559a441d476f940f5527f3581a.png)
 

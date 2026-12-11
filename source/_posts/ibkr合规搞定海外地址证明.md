@@ -2,7 +2,7 @@
 title: "IBKR合规搞定海外地址证明"
 date: 2026-02-21
 notion_id: 30ef66ff-04f8-80ce-aaae-f064632b79a4
-notion_hash: e0fca22ac3c73b98c3a9762049610259
+notion_hash: 9a2218d62440ce36164d5da615309815
 tags:
 categories:
 ---
@@ -24,15 +24,15 @@ categories:
 注册时信息必须和你申请盈透账户时填写的姓名一致，因为稍后要开具的是官方的账户证明信，必须是你本人名下。
 
 1. 打开 万里汇官网https://www.worldfirst.com.cn/cn/
-![](https://img.heyyao.com/2026/10/8d4b4b6e530f8214ebe16f9d5ade6e77.png)
+![](https://img.heyyao.com/2026/12/8d4b4b6e530f8214ebe16f9d5ade6e77.png)
 
-![](https://img.heyyao.com/2026/10/ca37bf424834366c4d2c43fc08b13951.png)
+![](https://img.heyyao.com/2026/12/ca37bf424834366c4d2c43fc08b13951.png)
 
 1. 注册时地区选择“中国内地”
-![](https://img.heyyao.com/2026/10/998f1e64ff3ab30c4d7d0ff26fca82eb.png)
+![](https://img.heyyao.com/2026/12/998f1e64ff3ab30c4d7d0ff26fca82eb.png)
 
 1. 填写本人真实资料（姓名需与盈透一致）
-![](https://img.heyyao.com/2026/10/d000eeac8b9b3b047dbd2c81af90adcb.png)
+![](https://img.heyyao.com/2026/12/d000eeac8b9b3b047dbd2c81af90adcb.png)
 
 1. 注册完成后登录后台
 补充：万里汇是阿里巴巴旗下的正规持牌金融机构，它开具的账户证明信是银行级文件，完全符合盈透的合规要求。
@@ -42,9 +42,9 @@ categories:
 注：需要先添加一张国内银行卡
 
 1. 登录万里汇后台 → 左侧点击【店铺管理】 → 右上角【新增店铺收款账户】。
-![](https://img.heyyao.com/2026/10/6cf392c3afa8e9b5d1c817694f1aec3b.png)
+![](https://img.heyyao.com/2026/12/6cf392c3afa8e9b5d1c817694f1aec3b.png)
 
-![](https://img.heyyao.com/2026/10/3de4dea91d0682552b5b356940ba5520.png)
+![](https://img.heyyao.com/2026/12/3de4dea91d0682552b5b356940ba5520.png)
 
 按提示操作：
 
@@ -58,7 +58,7 @@ categories:
 
 在【店铺管理】页面，找到你新开的账户 → 点击【详情】 → 找到“开具账户证明信”。
 
-![](https://img.heyyao.com/2026/10/f176f91d53a10b6173882f2d58995864.png)
+![](https://img.heyyao.com/2026/12/f176f91d53a10b6173882f2d58995864.png)
 
 系统会生成一份官方PDF文件，里面包含：
 
@@ -72,7 +72,7 @@ categories:
 
 - 姓名：必须与盈透开户姓名一致；
 - 地址：填写海外地址即可（建议美元账户填美国地址、英镑账户填英国地址）；美国地址生成器：https://www.meiguodizhi.com/
-![](https://img.heyyao.com/2026/10/df506b7ed9cc1dd43734c337dae2dc78.png)
+![](https://img.heyyao.com/2026/12/df506b7ed9cc1dd43734c337dae2dc78.png)
 
 对账单部分选“包含”或“不包含”都可以，新账户无交易记录也没问题。
 

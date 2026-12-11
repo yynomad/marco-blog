@@ -2,7 +2,7 @@
 title: "为你的网站开启cloudflare挑战页面"
 date: 2025-01-11
 notion_id: 178f66ff-04f8-8041-b0a2-df312271ac10
-notion_hash: 73d483a17dd52cb751b7db2af12685c0
+notion_hash: 4e296ddf542d3f1bf25b587b94e977a4
 tags:
 categories:
 ---
@@ -21,11 +21,11 @@ categories:
 
 点击添加域，
 
-![](https://img.heyyao.com/2026/10/9f543a2710bb17b68f789f8a61af5352.png)
+![](https://img.heyyao.com/2026/12/9f543a2710bb17b68f789f8a61af5352.png)
 
 添加后，然后点击域名跳转页面，点击右侧DNS记录
 
-![](https://img.heyyao.com/2026/10/6ffab356dd6215713fdc3e07f8e5b010.png)
+![](https://img.heyyao.com/2026/12/6ffab356dd6215713fdc3e07f8e5b010.png)
 
 可以看到cloudflare提供的两个dns服务器的地址，去你的域名注册商那里修改dns，改成这两个，需要等一段时间才能生效
 
@@ -33,7 +33,7 @@ categories:
 
 快速操作是在右侧，DNS下方，开启under attack模式，会让你选择模式，低中高under attack四种模式
 
-![](https://img.heyyao.com/2026/10/d9c8536371880179878ffb727053632a.png)
+![](https://img.heyyao.com/2026/12/d9c8536371880179878ffb727053632a.png)
 
 或者在【安全性】-【设置】中，设置安全级别，跟上边的选项是一样的
 
