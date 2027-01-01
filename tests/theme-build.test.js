@@ -44,6 +44,9 @@ test('generated CSS uses native CSS custom properties for light/dark palette wit
   assert.match(css, /\.theme-switcher__btn\b/);
   assert.doesNotMatch(css, /invert\(100%\)/i);
   assert.doesNotMatch(css, /\.darkmode-toggle\b/);
+  assert.doesNotMatch(css, /text-justify:\s*distribute/i);
+  assert.match(css, /\.post\s+\.post-content\s*\{[^}]*text-align:\s*left/i);
+  assert.doesNotMatch(css, /\.post\s+\.post-content\s*\{[^}]*text-align:\s*justify/i);
 });
 
 test('generated homepage and post pages embed head FOUC guard, three-state header capsule, and theme-mode script', () => {
