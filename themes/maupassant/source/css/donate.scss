@@ -65,8 +65,8 @@
     display: table;
     left: calc(50% - 150px);
     top: calc(50% - 15px);
-    background-color: #fff;
-    border: 1px solid #ddd;
+    background-color: var(--bg-elevated, #fff);
+    border: 1px solid var(--border-color, #ddd);
     border-radius: 6px;
     width: 299px;
     height: 28px;
@@ -81,7 +81,7 @@
     /* float: right; */
     display: table-cell;
     text-align: center;
-    border-right: 1px solid #ddd;
+    border-right: 1px solid var(--border-color, #ddd);
     background: no-repeat center center;
     background-color: rgba(204, 217, 220, 0.1);
     background-size: 45px;

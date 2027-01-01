@@ -7,12 +7,12 @@
 
 ## 2. 当前阶段与进度
 
-- **当前里程碑**：**Milestone 2**（M1 已完成并通过验收）。
+- **当前里程碑**：**Milestone 3**（M1、M2 均已完成并通过验收）。
 - **已完成工作**：
   - 完成规划文档并获用户执行授权（提交 `920608f`）。
-  - **M1 完成**：启用 `themes/maupassant/_config.yml` `dark: true`；补充 `zh-CN` / `zh-TW` / `en` 多语言文案；重构 `<head>` 内联防闪烁脚本 `darkmode.pug`（移至 `style.css` 之前同步执行）；新增页眉右上角三态胶囊模板 `theme_switcher.pug` 并接入 `base.pug` 与 `base-without-sidebar.pug`；实现 `themes/maupassant/source/js/theme-mode.js` 及单元测试 `tests/theme-mode.test.js`。
+  - **M1 完成**（提交 `539a9fc`）：三态状态机、`darkmode.pug` 首屏防闪烁、`theme_switcher.pug` 页眉胶囊模板及单元测试。
+  - **M2 完成**：移除 `style.scss` 原有 `html { filter: invert(100%) }` 全局滤镜，建立 `:root` 与 `html[data-theme='dark']` 语义变量体系，适配全站排版、代码块与 `highlight.js` 暗色语法高亮、页眉胶囊桌面/窄屏响应式布局及配套样式（`copycode.scss`、`search.scss`、`copyright.scss`、`donate.scss`），新增构建产物集成测试 `tests/theme-build.test.js`。
 - **待完成工作**：
-  - M2：原生 CSS 变量暗色语义色板、代码块暗色语法高亮、响应式页眉胶囊样式与 `tests/theme-build.test.js`。
   - M3：Giscus 评论区亮/暗主题实时与懒加载同步、全量 `npm test && npm run build` 回归验收。
 - **当前阻塞项（Blockers）**：无。
 
@@ -25,12 +25,14 @@
 
 ## 4. 验证记录（Validation Results）
 
-- M1 单元测试：`npm test` → 47/47 通过（含 `tests/theme-mode.test.js` 5 组三态状态机、旧存储迁移、跨标签页同步与异常存储降级测试）。
+- M1 单元测试：`npm test` → 47/47 通过。
+- M2 构建与测试：`npm ci && npm run build && npm test` → Hexo 静态构建零错误通过，49/49 测试通过（含 `tests/theme-build.test.js` 对编译后 CSS 语义变量、移除 `invert(100%)` 及 HTML 注入结构的验证）。
 
 ## 5. 相关提交（Related Commits）
 
 - `920608f`：`docs: add spec, plan, AGENTS rules, and handoff for dark/light/system theme`
-- M1 提交：the commit containing this record (`feat(theme): add light/dark/system state machine, FOUC guard, and header switcher`)
+- `539a9fc`：`feat(theme): add light/dark/system state machine, FOUC guard, and header switcher`
+- M2 提交：the commit containing this record (`feat(theme): replace invert filter with native CSS dark palette and build tests`)
 
 ## 6. 运行与验证说明（Run Instructions）
 
@@ -43,4 +45,4 @@ npm run server
 
 ## 7. 下一步（Next Steps）
 
-1. 执行 **Milestone 2**：在 `style.scss` 及配套样式文件中建立 `:root` 与 `html[data-theme='dark']` 语义变量色板、暗色代码高亮与页眉胶囊响应式样式，移除 `filter: invert(100%)`，并添加构建产物断言 `tests/theme-build.test.js`。
+1. 执行 **Milestone 3**：打通 Giscus 评论区初始化与运行时/懒加载主题同步，补充相关单元测试与构建断言，执行全量 `npm test && npm run build` 验收。

@@ -1,0 +1,75 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const rootDir = path.resolve(__dirname, '..');
+const publicDir = path.join(rootDir, 'public');
+
+function ensureSiteBuilt() {
+  const stylePath = path.join(publicDir, 'css', 'style.css');
+  const indexPath = path.join(publicDir, 'index.html');
+  const jsPath = path.join(publicDir, 'js', 'theme-mode.js');
+  if (!fs.existsSync(stylePath) || !fs.existsSync(indexPath) || !fs.existsSync(jsPath)) {
+    execFileSync('npx', ['hexo', 'generate'], { cwd: rootDir, stdio: 'pipe' });
+  }
+}
+
+function findFirstPostHtml(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!/^\d{4}$/.test(entry.name) || !entry.isDirectory()) continue;
+    const stack = [path.join(dir, entry.name)];
+    while (stack.length > 0) {
+      const current = stack.pop();
+      for (const child of fs.readdirSync(current, { withFileTypes: true })) {
+        const full = path.join(current, child.name);
+        if (child.isDirectory()) stack.push(full);
+        else if (child.isFile() && child.name === 'index.html') return full;
+      }
+    }
+  }
+  return null;
+}
+
+test('generated CSS uses native CSS custom properties for light/dark palette without filter invert hack', () => {
+  ensureSiteBuilt();
+  const css = fs.readFileSync(path.join(publicDir, 'css', 'style.css'), 'utf8');
+
+  assert.match(css, /:root\s*\{[\s\S]*?--bg-page:\s*#ffffff/i);
+  assert.match(css, /html\[data-theme=['"]?dark['"]?\]\s*\{[\s\S]*?--bg-page:\s*#14161a/i);
+  assert.match(css, /\.theme-switcher\b/);
+  assert.match(css, /\.theme-switcher__btn\b/);
+  assert.doesNotMatch(css, /invert\(100%\)/i);
+  assert.doesNotMatch(css, /\.darkmode-toggle\b/);
+});
+
+test('generated homepage and post pages embed head FOUC guard, three-state header capsule, and theme-mode script', () => {
+  ensureSiteBuilt();
+  const indexHtml = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const postFile = findFirstPostHtml(publicDir);
+  assert.ok(postFile, 'expected at least one generated post HTML file');
+  const postHtml = fs.readFileSync(postFile, 'utf8');
+
+  for (const html of [indexHtml, postHtml]) {
+    const headEnd = html.indexOf('</head>');
+    assert.ok(headEnd > 0, 'expected </head> in generated page');
+    const headHtml = html.slice(0, headEnd);
+    const bodyHtml = html.slice(headEnd);
+
+    // FOUC guard runs in <head> before stylesheets paint
+    assert.match(headHtml, /id=["']theme-init["']/);
+    assert.match(headHtml, /theme-preference/);
+    assert.ok(headHtml.indexOf('theme-init') < headHtml.indexOf('/css/style.css'));
+
+    // Visible switcher is inside body #header, not inside <head>
+    assert.doesNotMatch(headHtml, /theme-switcher/);
+    assert.match(bodyHtml, /class=["'][^"']*theme-switcher[^"']*["']/);
+    assert.match(bodyHtml, /data-theme-option=["']light["']/);
+    assert.match(bodyHtml, /data-theme-option=["']dark["']/);
+    assert.match(bodyHtml, /data-theme-option=["']system["']/);
+    assert.match(bodyHtml, /\/js\/theme-mode\.js/);
+  }
+});

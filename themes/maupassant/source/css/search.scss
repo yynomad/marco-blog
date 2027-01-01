@@ -1,6 +1,7 @@
 #local-search-result {
     position: absolute;
-    background-color: rgb(255, 255, 255);
+    background-color: var(--bg-elevated, rgb(255, 255, 255));
+    border: 1px solid var(--border-color, #dddddd);
     width: 100%;
 }
 

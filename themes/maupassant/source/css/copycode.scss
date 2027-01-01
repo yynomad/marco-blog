@@ -17,14 +17,15 @@
     -ms-user-select: none;
     user-select: none;
     -webkit-appearance: none;
-    color: #808080;
+    color: var(--text-muted, #808080);
     -webkit-transition: opacity .3s ease-in-out;
     -o-transition: opacity .3s ease-in-out;
     transition: opacity .3s ease-in-out;
     opacity: 0;
 }
 .btn-copy:hover{
-  color: #000;
+  color: var(--text-strong, #000);
+  background-color: var(--bg-surface-hover, transparent);
 }
 
 .highlight:hover .btn-copy{
