@@ -35,3 +35,7 @@ read_time: Minutes
 copy_success_text: "Copy Successed!"
 Copy_address_and_show_QRCode: "Copy address and show QRCode"
 Sticky: Top
+theme_switcher_label: Theme mode
+theme_light: Light
+theme_dark: Dark
+theme_system: System

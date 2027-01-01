@@ -36,3 +36,7 @@ copy_success_text: 複製成功！
 no_donate: 沒有開啟任何 Donate 選項！
 Copy_address_and_show_QRCode: 複製地址和顯示二維碼！
 Sticky: 置頂
+theme_switcher_label: 主題模式切換
+theme_light: 淺色
+theme_dark: 深色
+theme_system: 跟隨系統

@@ -1,13 +1,26 @@
-.darkmode-toggle 🌓
-
-script.
-  var prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)');
-  var toggle = document.querySelector('.darkmode-toggle');
-  var html = document.querySelector('html');
-
-  html.dataset.dark = localStorage.dark || prefersDarkMode.matches;
-
-  toggle.addEventListener('click', () => {
-  localStorage.dark = !(html.dataset.dark == 'true');
-  html.dataset.dark = localStorage.dark;
-  });
+script#theme-init.
+  (function() {
+    var KEY = 'theme-preference';
+    var VALID = { light: true, dark: true, system: true };
+    var pref = 'system';
+    try {
+      var stored = localStorage.getItem(KEY);
+      if (stored && VALID[stored]) {
+        pref = stored;
+      } else {
+        var legacy = localStorage.getItem('dark');
+        if (legacy === 'true') pref = 'dark';
+        else if (legacy === 'false') pref = 'light';
+      }
+    } catch (e) {}
+    var systemDark = false;
+    try {
+      systemDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch (e) {}
+    var resolved = pref === 'system' ? (systemDark ? 'dark' : 'light') : pref;
+    var root = document.documentElement;
+    root.dataset.themePreference = pref;
+    root.dataset.theme = resolved;
+    root.dataset.dark = resolved === 'dark' ? 'true' : 'false';
+    root.style.colorScheme = resolved;
+  })();

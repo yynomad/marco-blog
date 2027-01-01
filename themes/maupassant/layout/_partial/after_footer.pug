@@ -48,5 +48,8 @@ if page.mathjax2
 if theme.views_counter == true
   script(type='text/javascript', src=url_for(theme.js) + '/views.js' + '?v=' + theme.version, defer)
 
+if theme.dark == true
+  script(type='text/javascript', src=url_for(theme.js) + '/theme-mode.js' + '?v=' + theme.version)
+
 script(type='text/javascript', src=url_for(theme.js) + '/codeblock-resizer.js' + '?v=' + theme.version)
 script(type='text/javascript', src=url_for(theme.js) + '/smartresize.js' + '?v=' + theme.version)

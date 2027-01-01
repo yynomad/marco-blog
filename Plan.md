@@ -1,13 +1,13 @@
 # Implementation Plan — 个人博客三态主题系统（Light / Dark / System）
 
-> 当前状态：**待用户确认规划文档（Pending Confirmation）** —— 确认后按 Milestone 1 → Milestone 3 连续执行。
+> 当前状态：**执行中（In Progress）** —— M1 已完成，正在执行 M2。
 
 ## 里程碑总览
 
 | 里程碑 | 名称 | 依赖 | 状态 |
 | --- | --- | --- | --- |
-| M1 | 三态主题状态机、首屏防闪烁与页眉胶囊切换控件 | 文档确认 | Pending |
-| M2 | 原生 CSS 变量暗色语义色板与响应式组件适配 | M1 | Pending |
+| M1 | 三态主题状态机、首屏防闪烁与页眉胶囊切换控件 | 文档确认 | Done |
+| M2 | 原生 CSS 变量暗色语义色板与响应式组件适配 | M1 | In Progress |
 | M3 | Giscus 评论区亮/暗主题联动与全量构建回归验证 | M1, M2 | Pending |
 
 ---
