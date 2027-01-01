@@ -301,3 +301,34 @@ test('existing Notion permalink is preserved without overwriting', async t => {
   assert.equal(updates.length, 1);
   assert.equal(updates[0].body.properties['permalink'], undefined);
 });
+
+test('pages marked 仅自己看 are never synced and any previously synced file is removed', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blog-private-scope-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const existingPrivate = path.join(dir, '写给牛牛.md');
+  const existingPublic = path.join(dir, 'public-post.md');
+  fs.writeFileSync(existingPrivate, '---\ntitle: "写给牛牛"\npermalink: "tomyson1"\nnotion_id: private-1\nnotion_hash: abc\n---\nbody\n');
+  fs.writeFileSync(existingPublic, '---\ntitle: "Public"\nnotion_id: public-1\nnotion_hash: def\n---\nbody\n');
+
+  const privatePage = {
+    id: 'private-1',
+    created_time: '2026-12-06T10:00:00Z',
+    properties: {
+      '名称': { title: [{ plain_text: '写给牛牛' }] },
+      '状态': { status: { name: '已同步' } },
+      '分发范围': { select: { name: '仅自己看' } },
+      'permalink': { rich_text: [{ plain_text: 'tomyson1' }] },
+    },
+  };
+
+  await main({
+    postsDir: dir,
+    queryDatabase: async () => [privatePage],
+    getPageBlocks: async () => assert.fail('private page blocks must not be fetched'),
+    processPage: async () => assert.fail('private page must not be saved'),
+    notionAPI: async () => assert.fail('private page status must not be updated'),
+  });
+
+  assert.equal(fs.existsSync(existingPrivate), false, 'previously synced private post should be removed');
+  assert.equal(fs.existsSync(existingPublic), true, 'unrelated public post must remain untouched');
+});

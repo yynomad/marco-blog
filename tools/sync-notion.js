@@ -32,7 +32,6 @@ if (fs.existsSync(envPath)) {
   }
 }
 
-const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const crypto = require('crypto');
 const { frontmatterValue, removeStalePosts } = require('./post-files');
 const { stableBlockContent, stableMarkdown, hasTemporaryNotionImages } = require('./content-fingerprint');
@@ -47,6 +46,11 @@ const NOTION_TOKEN = process.env.NOTION_TOKEN;
 const NOTION_DATABASE_ID = process.env.NOTION_DATABASE_ID;
 
 const POSTS_DIR = path.join(__dirname, '..', 'source', '_posts');
+const PRIVATE_DISTRIBUTION_SCOPE = '仅自己看';
+
+function isPrivatePage(page) {
+  return page.properties?.['分发范围']?.select?.name === PRIVATE_DISTRIBUTION_SCOPE;
+}
 
 // ============================================================
 // 初始化客户端
@@ -163,6 +167,7 @@ async function downloadImage(url) {
 
 /** 上传到 R2 */
 async function uploadToR2(buffer, filename, contentType) {
+  const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
   const config = r2Config(process.env);
   s3 ||= new S3Client({ endpoint: config.endpoint, region: 'auto',
     credentials: config.credentials, forcePathStyle: true });
@@ -461,11 +466,26 @@ async function main(services = {}) {
   }
 
   console.log(`📝 发现 ${pages.length} 篇文章需要检查\n`);
-  const activeFiles = new Set(pages.map(page => `${slugify(
+  const privatePages = pages.filter(isPrivatePage);
+  const publishablePages = pages.filter(page => !isPrivatePage(page));
+  const activeFiles = new Set(publishablePages.map(page => `${slugify(
     (page.properties['名称']?.title || []).map(part => part.plain_text).join('')
   )}.md`));
 
-  for (const page of pages) {
+  for (const page of privatePages) {
+    const title = page.properties['名称']?.title?.map(part => part.plain_text).join('') || page.id;
+    const customPermalink = page.properties['permalink']?.rich_text?.map(part => part.plain_text).join('').trim();
+    const removed = removeStalePosts(postsDir, {
+      filename: '', pageId: page.id, permalink: customPermalink, activeFiles,
+    });
+    if (removed.length) {
+      console.log(`  🗑️  已从本地博客移除仅自己看文章: ${removed.join(', ')}`);
+    } else {
+      console.log(`  ⏭️  仅自己看，跳过同步: ${title}`);
+    }
+  }
+
+  for (const page of publishablePages) {
     const title = page.properties['名称']?.title?.map(part => part.plain_text).join('');
     if (!title) {
       console.log(`  ⏭️  跳过无标题页面: ${page.id}`);
@@ -574,4 +594,4 @@ if (require.main === module) main().catch(err => {
   process.exit(1);
 });
 
-module.exports = { main, computeContentHash, slugify, generateFallbackPermalink, processPage, blocksToMarkdown };
+module.exports = { main, computeContentHash, slugify, generateFallbackPermalink, processPage, blocksToMarkdown, isPrivatePage, PRIVATE_DISTRIBUTION_SCOPE };
