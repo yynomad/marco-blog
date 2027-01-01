@@ -72,4 +72,10 @@ test('generated homepage and post pages embed head FOUC guard, three-state heade
     assert.match(bodyHtml, /data-theme-option=["']system["']/);
     assert.match(bodyHtml, /\/js\/theme-mode\.js/);
   }
+
+  // Post page dynamically initializes Giscus client with active resolved blog theme
+  assert.match(postHtml, /id=["']giscus-comments["']/);
+  assert.match(postHtml, /data-giscus-configured-theme=["']preferred_color_scheme["']/);
+  assert.match(postHtml, /https:\/\/giscus\.app\/client\.js/);
+  assert.match(postHtml, /dark_dimmed/);
 });

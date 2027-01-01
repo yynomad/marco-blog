@@ -182,21 +182,40 @@ if theme.twikoo.enable == true
     })
 
 if theme.giscus && theme.giscus.enable == true
-  #giscus-comments.comments(style='margin-top: 2rem;')
-    script(
-      src='https://giscus.app/client.js'
-      data-repo=theme.giscus.repo
-      data-repo-id=theme.giscus.repo_id
-      data-category=theme.giscus.category
-      data-category-id=theme.giscus.category_id
-      data-mapping=theme.giscus.mapping || 'pathname'
-      data-strict=theme.giscus.strict
-      data-reactions-enabled=theme.giscus.reactions_enabled
-      data-emit-metadata=theme.giscus.emit_metadata
-      data-input-position=theme.giscus.input_position || 'top'
-      data-theme=theme.giscus.theme || 'preferred_color_scheme'
-      data-lang=theme.giscus.lang || 'zh-CN'
-      data-loading=theme.giscus.loading || 'lazy'
-      crossorigin='anonymous'
-      async
-    )
+  - var giscusConfiguredTheme = theme.giscus.theme || 'preferred_color_scheme'
+  #giscus-comments.comments(
+    style='margin-top: 2rem;'
+    data-repo=theme.giscus.repo
+    data-repo-id=theme.giscus.repo_id
+    data-category=theme.giscus.category
+    data-category-id=theme.giscus.category_id
+    data-mapping=theme.giscus.mapping || 'pathname'
+    data-strict=theme.giscus.strict
+    data-reactions-enabled=theme.giscus.reactions_enabled
+    data-emit-metadata=theme.giscus.emit_metadata
+    data-input-position=theme.giscus.input_position || 'top'
+    data-giscus-configured-theme=giscusConfiguredTheme
+    data-lang=theme.giscus.lang || 'zh-CN'
+    data-loading=theme.giscus.loading || 'lazy'
+  )
+    script.
+      (function() {
+        var container = document.getElementById('giscus-comments');
+        if (!container) return;
+        var configured = container.getAttribute('data-giscus-configured-theme') || 'preferred_color_scheme';
+        var activeTheme = configured === 'preferred_color_scheme'
+          ? (document.documentElement.dataset.theme === 'dark' ? 'dark_dimmed' : 'light')
+          : configured;
+        var attrs = ['repo', 'repo-id', 'category', 'category-id', 'mapping', 'strict', 'reactions-enabled', 'emit-metadata', 'input-position', 'lang', 'loading'];
+        var s = document.createElement('script');
+        s.src = 'https://giscus.app/client.js';
+        for (var i = 0; i < attrs.length; i++) {
+          var val = container.getAttribute('data-' + attrs[i]);
+          if (val !== null) s.setAttribute('data-' + attrs[i], val);
+        }
+        s.setAttribute('data-theme', activeTheme);
+        s.setAttribute('data-giscus-client', 'true');
+        s.crossOrigin = 'anonymous';
+        s.async = true;
+        container.appendChild(s);
+      })();

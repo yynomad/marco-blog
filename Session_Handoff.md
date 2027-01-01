@@ -7,13 +7,13 @@
 
 ## 2. 当前阶段与进度
 
-- **当前里程碑**：**Milestone 3**（M1、M2 均已完成并通过验收）。
+- **当前里程碑**：**全部完成（M1–M3 Completed）**。
 - **已完成工作**：
   - 完成规划文档并获用户执行授权（提交 `920608f`）。
   - **M1 完成**（提交 `539a9fc`）：三态状态机、`darkmode.pug` 首屏防闪烁、`theme_switcher.pug` 页眉胶囊模板及单元测试。
-  - **M2 完成**：移除 `style.scss` 原有 `html { filter: invert(100%) }` 全局滤镜，建立 `:root` 与 `html[data-theme='dark']` 语义变量体系，适配全站排版、代码块与 `highlight.js` 暗色语法高亮、页眉胶囊桌面/窄屏响应式布局及配套样式（`copycode.scss`、`search.scss`、`copyright.scss`、`donate.scss`），新增构建产物集成测试 `tests/theme-build.test.js`。
-- **待完成工作**：
-  - M3：Giscus 评论区亮/暗主题实时与懒加载同步、全量 `npm test && npm run build` 回归验收。
+  - **M2 完成**（提交 `3a46a04`）：移除 `style.scss` 原有 `html { filter: invert(100%) }` 全局滤镜，建立 `:root` 与 `html[data-theme='dark']` 语义变量体系，适配全站排版、代码块与 `highlight.js` 暗色语法高亮、页眉胶囊桌面/窄屏响应式布局及配套样式，新增构建产物集成测试 `tests/theme-build.test.js`。
+  - **M3 完成**：改造 `comments.pug` 使 Giscus 在首屏初始化时即匹配博客当前亮/暗主题（`light` / `dark_dimmed`），在 `theme-mode.js` 中补齐即时 `postMessage` 同步与 `loading="lazy"` 懒加载就绪消息同步（含防循环去重与 origin 校验），补充单元与构建测试，并通过全量 `npm run build && npm test` 回归验证。
+- **待完成工作**：无（本次确认范围内里程碑全部完成）。
 - **当前阻塞项（Blockers）**：无。
 
 ## 3. 已确认范围与执行授权状态
@@ -26,13 +26,15 @@
 ## 4. 验证记录（Validation Results）
 
 - M1 单元测试：`npm test` → 47/47 通过。
-- M2 构建与测试：`npm ci && npm run build && npm test` → Hexo 静态构建零错误通过，49/49 测试通过（含 `tests/theme-build.test.js` 对编译后 CSS 语义变量、移除 `invert(100%)` 及 HTML 注入结构的验证）。
+- M2 构建与测试：`npm ci && npm run build && npm test` → Hexo 静态构建零错误通过，49/49 测试通过。
+- M3 全量回归验证：`npm run build && npm test` → Hexo 生成 92 个静态文件零错误通过，`node:test` 全量 **50/50** 用例全部通过（含三态切换、系统事件跟随、旧存储迁移、异常降级、跨标签页同步、Giscus 实时与懒加载 `postMessage` 同步、CSS 语义变量与 HTML 注入结构校验）。
 
 ## 5. 相关提交（Related Commits）
 
 - `920608f`：`docs: add spec, plan, AGENTS rules, and handoff for dark/light/system theme`
 - `539a9fc`：`feat(theme): add light/dark/system state machine, FOUC guard, and header switcher`
-- M2 提交：the commit containing this record (`feat(theme): replace invert filter with native CSS dark palette and build tests`)
+- `3a46a04`：`feat(theme): replace invert filter with native CSS dark palette and build tests`
+- M3 提交：the commit containing this record (`feat(theme): sync Giscus comment theme with light/dark/system switcher`)
 
 ## 6. 运行与验证说明（Run Instructions）
 
@@ -45,4 +47,4 @@ npm run server
 
 ## 7. 下一步（Next Steps）
 
-1. 执行 **Milestone 3**：打通 Giscus 评论区初始化与运行时/懒加载主题同步，补充相关单元测试与构建断言，执行全量 `npm test && npm run build` 验收。
+1. 本地可随时运行 `npm run server`（访问 `http://localhost:4000`）预览页眉三态胶囊切换效果；确认无误后将 `main` 分支推送至远端即可触发 Cloudflare Workers Builds 自动部署上线。

@@ -5,9 +5,11 @@ const assert = require('node:assert/strict');
 const {
   STORAGE_KEY,
   LEGACY_KEY,
+  GISCUS_ORIGIN,
   readStoredPreference,
   writeStoredPreference,
   resolveTheme,
+  resolveGiscusTheme,
   createThemeController
 } = require('../themes/maupassant/source/js/theme-mode');
 
@@ -101,17 +103,45 @@ function createMockDom() {
       for (const fn of windowListeners.get('storage') || []) {
         fn({ key });
       }
+    },
+    dispatchMessage(origin, data) {
+      for (const fn of windowListeners.get('message') || []) {
+        fn({ origin, data });
+      }
     }
   };
 
+  let giscusIframe = null;
+  let giscusContainer = null;
+
   const doc = {
     documentElement: { dataset: {}, style: {} },
+    getElementById(id) {
+      return id === 'giscus-comments' ? giscusContainer : null;
+    },
+    querySelector(selector) {
+      if (selector === 'iframe.giscus-frame') return giscusIframe;
+      if (selector === '#giscus-comments') return giscusContainer;
+      return null;
+    },
     querySelectorAll(selector) {
       return selector === '[data-theme-option]' ? buttons : [];
     }
   };
 
-  return { win, doc, buttons };
+  return {
+    win,
+    doc,
+    buttons,
+    setGiscus({ configuredTheme = 'preferred_color_scheme', iframe = null } = {}) {
+      giscusContainer = {
+        getAttribute(name) {
+          return name === 'data-giscus-configured-theme' ? configuredTheme : null;
+        }
+      };
+      giscusIframe = iframe;
+    }
+  };
 }
 
 test('defaults to system preference and tracks live OS prefers-color-scheme changes', () => {
@@ -253,6 +283,63 @@ test('synchronizes across browser tabs on storage events', () => {
   assert.equal(controller.getPreference(), 'dark');
   assert.equal(controller.getResolvedTheme(), 'dark');
   assert.equal(buttons[1].getAttribute('aria-pressed'), 'true');
+
+  controller.destroy();
+});
+
+test('syncs Giscus iframe on theme switches and lazy-load ready message without redundant postMessage loops', () => {
+  assert.equal(resolveGiscusTheme('dark', 'preferred_color_scheme'), 'dark_dimmed');
+  assert.equal(resolveGiscusTheme('light', 'preferred_color_scheme'), 'light');
+  assert.equal(resolveGiscusTheme('dark', 'noborder_gray'), 'noborder_gray');
+
+  const storage = createMockStorage();
+  const mediaQuery = createMockMediaQuery(false);
+  const { win, doc, buttons, setGiscus } = createMockDom();
+  const posted = [];
+  const mockIframe = {
+    contentWindow: {
+      postMessage(payload, targetOrigin) {
+        posted.push({ payload, targetOrigin });
+      }
+    }
+  };
+
+  // Start before lazy Giscus iframe exists in DOM
+  setGiscus({ configuredTheme: 'preferred_color_scheme', iframe: null });
+  const controller = createThemeController({
+    window: win,
+    document: doc,
+    storage,
+    mediaQuery
+  });
+
+  // User switches to Dark before scrolling down to lazy comments
+  buttons[1].click();
+  assert.equal(posted.length, 0);
+
+  // User scrolls down -> Giscus iframe mounts and emits ready/resize message
+  setGiscus({ configuredTheme: 'preferred_color_scheme', iframe: mockIframe });
+  win.dispatchMessage('https://evil.example', { giscus: { resizeHeight: 200 } });
+  assert.equal(posted.length, 0);
+
+  win.dispatchMessage(GISCUS_ORIGIN, { giscus: { resizeHeight: 200 } });
+  assert.equal(posted.length, 1);
+  assert.deepEqual(posted[0], {
+    payload: { giscus: { setConfig: { theme: 'dark_dimmed' } } },
+    targetOrigin: GISCUS_ORIGIN
+  });
+
+  // Subsequent resizeHeight messages with unchanged theme must NOT re-post in a loop
+  win.dispatchMessage(GISCUS_ORIGIN, { giscus: { resizeHeight: 240 } });
+  assert.equal(posted.length, 1);
+
+  // User switches to Light -> immediate postMessage to mounted iframe
+  buttons[0].click();
+  assert.equal(posted.length, 2);
+  assert.deepEqual(posted[1], {
+    payload: { giscus: { setConfig: { theme: 'light' } } },
+    targetOrigin: GISCUS_ORIGIN
+  });
 
   controller.destroy();
 });

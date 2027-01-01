@@ -13,6 +13,7 @@
   var STORAGE_KEY = 'theme-preference';
   var LEGACY_KEY = 'dark';
   var VALID_PREFERENCES = ['light', 'dark', 'system'];
+  var GISCUS_ORIGIN = 'https://giscus.app';
 
   function normalizePreference(value) {
     return VALID_PREFERENCES.indexOf(value) !== -1 ? value : null;
@@ -81,6 +82,51 @@
     }
   }
 
+  function resolveGiscusTheme(resolvedTheme, configuredTheme) {
+    if (configuredTheme && configuredTheme !== 'preferred_color_scheme') {
+      return configuredTheme;
+    }
+    return resolvedTheme === 'dark' ? 'dark_dimmed' : 'light';
+  }
+
+  function getConfiguredGiscusTheme(doc) {
+    if (!doc) {
+      return 'preferred_color_scheme';
+    }
+    var container = typeof doc.getElementById === 'function'
+      ? doc.getElementById('giscus-comments')
+      : (typeof doc.querySelector === 'function' ? doc.querySelector('#giscus-comments') : null);
+    if (!container || typeof container.getAttribute !== 'function') {
+      return 'preferred_color_scheme';
+    }
+    return container.getAttribute('data-giscus-configured-theme') || 'preferred_color_scheme';
+  }
+
+  function syncGiscusTheme(doc, resolvedTheme) {
+    if (!doc || typeof doc.querySelector !== 'function') {
+      return false;
+    }
+    var configured = getConfiguredGiscusTheme(doc);
+    var giscusTheme = resolveGiscusTheme(resolvedTheme, configured);
+    var clientScript = doc.querySelector('script[data-giscus-client="true"]');
+    if (clientScript && typeof clientScript.setAttribute === 'function') {
+      clientScript.setAttribute('data-theme', giscusTheme);
+    }
+    var iframe = doc.querySelector('iframe.giscus-frame');
+    if (iframe && iframe.contentWindow && typeof iframe.contentWindow.postMessage === 'function') {
+      try {
+        iframe.contentWindow.postMessage(
+          { giscus: { setConfig: { theme: giscusTheme } } },
+          GISCUS_ORIGIN
+        );
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    return false;
+  }
+
   function updateSwitcherButtons(doc, preference) {
     if (!doc || typeof doc.querySelectorAll !== 'function') {
       return;
@@ -128,16 +174,21 @@
 
     var currentPreference = readStoredPreference(storage);
     var currentResolved = resolveTheme(currentPreference, !!(mediaQuery && mediaQuery.matches));
+    var lastAckedGiscusTheme = null;
 
     function render(notify) {
       var systemDark = !!(mediaQuery && mediaQuery.matches);
       var nextResolved = resolveTheme(currentPreference, systemDark);
       var changed = nextResolved !== currentResolved;
       currentResolved = nextResolved;
+      if (changed) {
+        lastAckedGiscusTheme = null;
+      }
       if (doc && doc.documentElement) {
         applyThemeToRoot(doc.documentElement, currentPreference, currentResolved);
       }
       updateSwitcherButtons(doc, currentPreference);
+      syncGiscusTheme(doc, currentResolved);
       if ((notify || changed) && onThemeChange) {
         onThemeChange({
           preference: currentPreference,
@@ -183,6 +234,23 @@
       }
     }
 
+    function handleGiscusMessage(event) {
+      if (!event || event.origin !== GISCUS_ORIGIN) {
+        return;
+      }
+      var data = event.data;
+      if (!data || typeof data !== 'object' || !data.giscus) {
+        return;
+      }
+      var targetTheme = resolveGiscusTheme(currentResolved, getConfiguredGiscusTheme(doc));
+      if (lastAckedGiscusTheme === targetTheme) {
+        return;
+      }
+      if (syncGiscusTheme(doc, currentResolved)) {
+        lastAckedGiscusTheme = targetTheme;
+      }
+    }
+
     var buttons = doc && typeof doc.querySelectorAll === 'function'
       ? doc.querySelectorAll('[data-theme-option]')
       : [];
@@ -202,6 +270,7 @@
 
     if (win && typeof win.addEventListener === 'function') {
       win.addEventListener('storage', handleStorageChange);
+      win.addEventListener('message', handleGiscusMessage);
     }
 
     render(true);
@@ -232,6 +301,7 @@
         }
         if (win && typeof win.removeEventListener === 'function') {
           win.removeEventListener('storage', handleStorageChange);
+          win.removeEventListener('message', handleGiscusMessage);
         }
       }
     };
@@ -258,10 +328,13 @@
     STORAGE_KEY: STORAGE_KEY,
     LEGACY_KEY: LEGACY_KEY,
     VALID_PREFERENCES: VALID_PREFERENCES,
+    GISCUS_ORIGIN: GISCUS_ORIGIN,
     normalizePreference: normalizePreference,
     readStoredPreference: readStoredPreference,
     writeStoredPreference: writeStoredPreference,
     resolveTheme: resolveTheme,
+    resolveGiscusTheme: resolveGiscusTheme,
+    syncGiscusTheme: syncGiscusTheme,
     applyThemeToRoot: applyThemeToRoot,
     updateSwitcherButtons: updateSwitcherButtons,
     createThemeController: createThemeController,
