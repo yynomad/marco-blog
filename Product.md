@@ -1,0 +1,89 @@
+# Product Specification — 个人博客三态主题系统（Light / Dark / System）
+
+## 1. 背景与目标（Goals）
+
+为个人技术博客「小远的blog」（`/Users/yao/personal/marco-blog`，基于 Hexo 7 + Maupassant 主题，部署于 Cloudflare Workers Assets）提供一套原生、无闪烁、可持久化且支持系统实时跟随的 `Light / Dark / System` 三态主题切换能力，消除原有主题 `filter: invert(100%)` 滤镜方案导致的色相失真、`position: fixed` 失效以及 Giscus 评论区明暗割裂问题。
+
+## 2. 目标用户与核心痛点（Target Users & Core Problem）
+
+- **目标用户**：在不同光线环境（日间桌面浏览器、夜间桌面/移动端阅读器）下阅读长篇技术文章与代码块的博客读者及博主本人。
+- **核心痛点**：
+  1. 博客当前仅提供亮色界面，夜间阅读刺眼，不跟随操作系统深色模式。
+  2. 主题内置但未开启的 `dark` 开关仅支持亮/暗二态，不支持 `System`（跟随系统）及系统外观切换时的自动响应。
+  3. 原主题采用 `html { filter: invert(100%) hue-rotate(180deg) }` 全局反色滤镜，破坏代码高亮配色、影响右下角回到顶部固定按钮（`#rocket`），并与 Giscus 评论 `iframe` 产生二次反色或明暗不一致。
+
+## 3. MVP 范围与非目标（MVP & Non-Goals）
+
+### MVP 范围
+1. **三态主题状态机**：支持 `light`（浅色）、`dark`（深色）、`system`（跟随系统，默认）三种偏好模式。
+2. **首屏防闪烁（FOUC Guard）**：在 `<head>` 内联同步脚本，首屏渲染前解析 `localStorage` 与 `prefers-color-scheme: dark`，写入 `html[data-theme]`、`html[data-theme-preference]` 与 `color-scheme`。
+3. **页眉右上角三态胶囊切换控件**：在全站布局（含带侧边栏 `base.pug` 与无侧边栏 `base-without-sidebar.pug`）页眉提供 `浅色 / 深色 / 跟随系统` 胶囊分段按钮，支持键盘访问与 `aria-pressed` 状态同步，并在窄屏下自适应居中布局。
+4. **原生 CSS 变量暗色语义色板**：替换全局反色滤镜，使用 CSS Custom Properties 覆盖背景、文字、链接、页眉导航、侧边栏、文章正文、代码块及 `highlight.js` 语法高亮、行内代码、表格、引用块、文章目录（TOC）、分页器、搜索框、复制代码按钮、分享浮层与页脚。
+5. **Giscus 评论区主题同步**：页面加载与用户切换主题（或 `system` 模式下操作系统切换深浅色）时，自动将解析后的 `light` / `dark` 主题同步至 Giscus 评论组件（含懒加载场景）。
+6. **自动化测试与构建校验**：使用仓库现有的 Node 内置测试运行器（`node:test`）覆盖三态状态机、边界迁移、Giscus 同步消息及 Hexo 静态构建产物断言。
+
+### 非目标（Non-Goals）
+- 不引入 React/Vue/Tailwind 等额外前端框架或运行时第三方依赖，不改动 `package-lock.json`。
+- 不自定义多套彩色皮肤（如护眼绿、复古棕），仅聚焦高可读性的 `Light` 与 `Dark` 双色板及 `System` 跟随。
+- 不修改 Cloudflare Worker（`worker/index.js`）、Notion 同步及部署监控链路。
+
+## 4. 核心用户流程（Core User Flows）
+
+1. **首次访问（默认跟随系统）**：
+   - 访客未设置过主题偏好时，默认处于 `system` 模式；页眉胶囊中「跟随系统」按钮高亮。
+   - 若操作系统为深色模式，首屏直接以暗色色板渲染且无白屏闪烁；若操作系统切换为浅色，已打开的博客页面实时切换为浅色，Giscus 评论区同步更新。
+2. **手动锁定浅色或深色**：
+   - 访客点击页眉胶囊中的「浅色」或「深色」按钮，页面与 Giscus 评论区立即切换至对应主题，`localStorage` 记录 `theme-preference` 为 `light` 或 `dark`。
+   - 刷新页面、跨文章跳转或多标签页浏览时保持该选择；此时操作系统切换外观不会覆盖用户手动锁定的模式。
+3. **切回跟随系统**：
+   - 访客点击「跟随系统」，偏好更新为 `system`，页面立即按当前操作系统 `prefers-color-scheme` 渲染并恢复实时监听。
+
+## 5. 关键技术与产品决策记录（Key Decisions）
+
+| 决策项 | 备选方案 | 推荐方案 | 用户选择与状态 | 决策理由 |
+| --- | --- | --- | --- | --- |
+| 暗色模式与评论区同步架构 | A. 原生 CSS 变量色板 + `<head>` 防闪烁 + Giscus `postMessage` 实时同步<br>B. 沿用 Maupassant `filter: invert(100%)` 全局滤镜并补齐三态<br>C. 原生 CSS 变量色板，但不联动 Giscus | 方案 A | **方案 A（已确认批准）** | 零新增依赖；彻底消除滤镜反色带来的代码块失真、`position: fixed` 异常和 Giscus 二次反色/明暗割裂问题，长期可维护性最佳。 |
+| 主题切换控件位置与交互形态 | A. 页眉右上角 `#header` 三态胶囊分段按钮（`浅色 / 深色 / 跟随系统`）<br>B. 导航栏末尾单按钮循环切换<br>C. 屏幕左下角悬浮固定按钮 | 选项 A | **选项 A（已确认批准）** | 三种状态（尤其“当前是否跟随系统”）一眼可辨、一键直达；融入 Maupassant 极简页眉，移动端不遮挡正文与代码块。 |
+
+## 6. 技术架构与约束（Technical Architecture & Constraints）
+
+- **模板层（Pug）**：
+  - `themes/maupassant/_config.yml`：启用 `dark: true`。
+  - `themes/maupassant/layout/_partial/darkmode.pug`：重构为仅负责 `<head>` 首屏防闪烁内联初始化脚本（不再把可见 DOM 塞入 `<head>`）。
+  - `themes/maupassant/layout/_partial/theme_switcher.pug`：提供页眉右上角三态胶囊按钮组 DOM（在 `theme.dark == true` 时由 `base.pug` 与 `base-without-sidebar.pug` 的 `#header` 引入），并在 `after_footer.pug` 引入外部交互脚本 `js/theme-mode.js`。
+  - `themes/maupassant/languages/*.yml`：补充 `theme_light`、`theme_dark`、`theme_system`、`theme_switcher_label` 多语言文案（含 `zh-CN`、`zh-TW`、`en` 等）。
+- **脚本层（Vanilla JS + CommonJS 测试导出）**：
+  - `themes/maupassant/source/js/theme-mode.js`：封装纯逻辑与 DOM 绑定（支持浏览器 IIFE 运行，同时在 Node 环境下 `module.exports` 导出核心状态机函数供 `node:test` 直接单元测试）。
+  - Giscus 联动：在 `comments.pug` 与 `theme-mode.js` 中统一根据当前 `html.dataset.theme` 设置初始 `data-theme`，并在切换及 `iframe.giscus-frame` 加载完成时发送 `{ giscus: { setConfig: { theme } } }`。
+- **样式层（SCSS -> CSS）**：
+  - `themes/maupassant/source/css/style.scss`（及 `copycode.scss`、`search.scss`、`copyright.scss`、`donate.scss`）：在 `:root` 与 `html[data-theme='dark']` 定义语义变量，移除 `filter: invert(100%)`，补充 `.theme-switcher` 桌面与响应式样式及暗色语法高亮色值。
+- **工程约束**：
+  - 严格保持 `.node-version`（`22.23.2`）与现有依赖不变，不新增 npm 包，不修改 `package-lock.json`。
+  - 保留工作区中用户已有的未提交文件改动（`PUBLISHING.md`、`package.json`、`sync-github-issues` 相关文件）。
+
+## 7. 数据与隐私要求（Data & Privacy Requirements）
+
+- 仅在浏览器本地 `localStorage` 存储键 `theme-preference`（合法值：`'light' | 'dark' | 'system'`）。
+- 兼容历史键值：若不存在 `theme-preference` 但存在旧版 `localStorage.dark`（`'true'` / `'false'`），一次性推导为 `'dark'` / `'light'`；若 `localStorage` 被隐私模式禁用或值非法，安全降级为内存态 `'system'`，绝不抛未捕获异常。
+- 不采集、不上报任何用户设备或主题偏好数据。
+
+## 8. 交付物（Deliverables）
+
+1. 项目规划与交接文档：`Product.md`、`Plan.md`、`AGENTS.md`、`Session_Handoff.md`。
+2. 主题模板、多语言配置、三态主题脚本与原生暗色 SCSS 样式实现。
+3. 单元测试与构建产物测试（`tests/theme-mode.test.js`、`tests/theme-build.test.js`）。
+
+## 9. 验收标准（Done When Acceptance Criteria）
+
+1. **默认与三态切换**：默认模式为 `system`；点击页眉胶囊的 `浅色`、`深色`、`跟随系统` 三个按钮均可即时切换 `html[data-theme]`（`light` / `dark`）与 `html[data-theme-preference]`（`light` / `dark` / `system`），且对应按钮 `aria-pressed="true"`。
+2. **持久化与防闪烁**：`<head>` 内包含同步初始化脚本，刷新页面在首屏样式应用前已完成 `data-theme` 与 `color-scheme` 注入；非法或不可用的 `localStorage` 安全回退至 `system`。
+3. **系统主题实时响应**：当偏好为 `system` 时，操作系统 `prefers-color-scheme` 变化会实时更新页面与 Giscus 主题；当偏好为 `light` 或 `dark` 时，系统变化不会覆盖用户选择。
+4. **原生暗色视觉与无滤镜副作用**：生成的 `public/css/style.css` 不再对 `html` 使用 `filter: invert(100%)`；暗色模式下正文、标题、导航、侧边栏、代码块与语法高亮、表格、目录、分页、复制按钮对比度清晰，图片与右下角回到顶部火箭按钮定位正常；窄屏（`<=48em`、`<=35.5em`）页眉胶囊与导航菜单排版不重叠。
+5. **全量校验通过**：`npm test` 与 `npm run build` 全部零错误通过。
+
+## 10. 假设与开放问题（Assumptions & Open Questions）
+
+- **低风险默认假设**：
+  - 胶囊按钮使用主题已加载的 FontAwesome 4.7 图标（`fa-sun-o` / `fa-moon-o` / `fa-desktop`）配合简短文字/无障碍提示（桌面端显示图标+文字或紧凑图标胶囊，移动端自动紧凑化以避免换行拥挤），保持零额外图标资源请求。
+  - Giscus 亮/暗主题映射采用官方内置的 `'light'` 与 `'dark_dimmed'`（或 `'dark'`，与博客柔和深灰底色 `#14161a` 视觉最协调的 `'dark_dimmed'` / `'dark'` 标准主题）。
+- **开放问题**：无阻塞性未决问题。
