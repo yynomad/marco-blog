@@ -142,4 +142,17 @@ test('generated homepage and post pages embed head FOUC guard, three-state heade
   const builtStyleCss = fs.readFileSync(path.join(publicDir, 'css', 'style.css'), 'utf8');
   assert.match(builtStyleCss, /scroll-margin-top:\s*78px/);
   assert.match(builtStyleCss, /@media screen and \(min-width:\s*1260px\)/);
+
+  // M9: Local search.json without Notion privacy leakage, non-Google header search, and homepage category pills
+  assert.doesNotMatch(indexHtml, /https:\/\/www\.google\.com\/search/);
+  assert.match(indexHtml, /id=["']local-search-input["']/);
+  assert.match(indexHtml, /data-category-bar/);
+  assert.match(indexHtml, /\/js\/local-search\.js\?v=2\.1\.0/);
+
+  const searchJsonRaw = fs.readFileSync(path.join(publicDir, 'search.json'), 'utf8');
+  assert.doesNotMatch(searchJsonRaw, /notion_id|notion_hash/);
+  const searchEntries = JSON.parse(searchJsonRaw);
+  assert.equal(Array.isArray(searchEntries), true);
+  assert.ok(searchEntries.length >= 38, 'expected all 38 published posts in search.json');
+  assert.ok(searchEntries.every(item => item.title && item.url && item.category));
 });

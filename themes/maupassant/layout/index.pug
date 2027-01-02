@@ -38,6 +38,53 @@ block content
               else
                 i.fa(class='fa-' + item.name, aria-hidden='true')
 
+  - var categoryPills = site_category_pills(site)
+  - var totalPostCount = site_published_post_count(site)
+  section.home-controls(aria-label='站内检索与技术专栏筛选')
+    .mobile-search-box(role='search', data-search-box='')
+      i.fa.fa-search.mobile-search-box__icon(aria-hidden='true')
+      input.mobile-search-box__input(
+        type='search',
+        maxlength='60',
+        autocomplete='off',
+        placeholder='搜索文章标题、正文、标签…',
+        aria-label='搜索博客文章',
+        aria-expanded='false',
+        data-local-search-input=''
+      )
+      .search-dropdown(
+        hidden,
+        role='listbox',
+        aria-label='站内搜索结果',
+        data-search-dropdown=''
+      )
+
+    if categoryPills && categoryPills.length > 0
+      .category-filter-bar(
+        data-category-bar='',
+        data-views-enabled=theme.views_counter ? 'true' : 'false',
+        data-hits-label=__('Hits')
+      )
+        button.category-pill.is-active(
+          type='button',
+          data-category='all',
+          aria-pressed='true'
+        )
+          span.category-pill__name 全部
+          span.category-pill__count= totalPostCount
+        for cat in categoryPills
+          button.category-pill(
+            type='button',
+            data-category=cat.name,
+            aria-pressed='false'
+          )
+            span.category-pill__name= cat.name
+            span.category-pill__count= cat.count
+
+      .category-filter-status(hidden, data-filter-status='')
+        span(data-filter-status-text='')
+        button.category-filter-status__reset(type='button', data-filter-reset='') 显示全部
+
   section.post-feed
     for post in page.posts.toArray()
       article.post-card.post
@@ -51,6 +98,8 @@ block content
           p.post-card__excerpt= summary
         .post-card__footer
           .post-card__meta
+            span.post-card__category= post_resolved_category(post)
+            span.meta-dot ·
             time(datetime=post.date.toISOString())= post.date.format(config.date_format)
             span.meta-dot ·
             span= post_reading_minutes(post) + ' 分钟阅读'
@@ -64,7 +113,8 @@ block content
               for tag in post.tags.toArray()
                 a.tag-pill(href=url_for(tag.path))= tag.name
 
-  include _partial/paginator.pug
+  .post-paginator-wrap(data-post-paginator='')
+    include _partial/paginator.pug
 
   if config.mathjax
     include _partial/mathjax.pug

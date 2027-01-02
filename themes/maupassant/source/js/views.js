@@ -88,6 +88,10 @@
     }
   }
 
+  if (typeof window !== 'undefined') {
+    window.BlogViews = { refresh: initViews };
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initViews);
   } else {

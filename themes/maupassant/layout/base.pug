@@ -26,11 +26,25 @@ html(lang=config.language)
           nav#nav-menu(aria-label='主导航')
             - for (var i in theme.menu)
               +a_with_current(theme.menu[i].directory, __(theme.menu[i].page), theme.menu[i].icon)
-          if theme.google_search == true
-            form.header-search(action='https://www.google.com/search', method='get', accept-charset='utf-8', target='_blank', role='search')
+          if theme.google_search == true || theme.self_search == true
+            .header-search(role='search', data-search-box='', data-search-url=url_for('search.json'))
               i.fa.fa-search.header-search__icon(aria-hidden='true')
-              input.header-search__input(type='search', name='q', maxlength='40', placeholder='搜索...', aria-label='搜索博客文章')
-              input(type='hidden', name='sitesearch', value=config.url)
+              input#local-search-input.header-search__input(
+                type='search',
+                maxlength='60',
+                autocomplete='off',
+                placeholder='搜索文章… ( / )',
+                aria-label='搜索博客文章',
+                aria-expanded='false',
+                aria-controls='local-search-dropdown',
+                data-local-search-input=''
+              )
+              #local-search-dropdown.search-dropdown(
+                hidden,
+                role='listbox',
+                aria-label='站内搜索结果',
+                data-search-dropdown=''
+              )
           if theme.dark == true
             include _partial/theme_switcher.pug
 

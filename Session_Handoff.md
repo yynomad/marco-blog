@@ -7,7 +7,7 @@
 
 ## 2. 当前阶段与进度
 
-- **当前里程碑**：**Phase 1 (M1–M3) & Phase 2 (M4–M6) 已完成；Phase 3 (M7–M9) 规划文档已更新，等待用户确认后连续执行。**
+- **当前里程碑**：**全部完成（Phase 1 M1–M3、Phase 2 M4–M6 & Phase 3 M7–M9 Completed）**。
 - **已完成工作**：
   - Phase 1（提交 `920608f`、`539a9fc`、`3a46a04`、`fa6452e`、`389235f`）：完成三态主题系统、Giscus 同步与左对齐修复并部署上线。
   - Phase 2 规划（提交 `e5d661f`）：确认 2024+ 现代卡片与排版升级范围并获用户授权。
@@ -22,7 +22,7 @@
 - **待完成工作（Phase 3）**：
   - [x] **M7**：代码块顶部语言栏与零依赖一键复制 + 透明底像素头像与自定义 404 页
   - [x] **M8**：文章详情页大屏右侧 Sticky 浮动目录（TOC）+ 窄屏保留顶部折叠目录
-  - [ ] **M9**：构建期本地 `search.json` + 站内即时秒搜浮层 + 首页分类专栏胶囊筛选
+  - [x] **M9**：构建期本地 `search.json` + 站内即时秒搜浮层 + 首页分类专栏胶囊筛选
 - **当前阻塞项（Blockers）**：无。
 
 ## 3. 已确认范围与执行授权状态
@@ -42,6 +42,7 @@
 - Phase 2（M4–M6）全量回归验证：`npm run build && npm test` → Hexo 生成 90 个静态文件（归档合并为单页全量展示）零错误通过，`node:test` 全量 **53/53** 用例全部通过。
 - Phase 3 M7 验证：`npm run build && npm test` → 零错误通过，`node:test` **57/57** 用例全部通过（含 `copycode.test.js` 纯代码提取与复制交互测试、`avatar.png` RGBA 通道校验、`404.html` 产物校验）。
 - Phase 3 M8 验证：`npm run build && npm test` → 零错误通过，`node:test` **59/59** 用例全部通过（含 `toc-spy.test.js` 百分比编码中文锚点解码与滚动激活章节定位单测、双形态目录结构与 CSS 断言）。
+- Phase 3 M9 全量回归验证：`npm run build && npm test` → 零错误通过，产出脱敏 `public/search.json`（38 篇全量文章，零 `notion_id` / `notion_hash` 残留）与静态资源 `?v=2.1.0`，`node:test` 全量 **62/62** 用例全部通过。
 
 ## 5. 相关提交（Related Commits）
 
@@ -57,7 +58,8 @@
 - `b1bdc3c`：`feat(theme): switch theme control to dropdown menu and disable about comments`
 - `6e9c360`：`docs: add Phase 3 plan for code copy bar, sticky TOC, local search/categories, 404, and transparent avatar`
 - M7 提交：`7eb8461`（或 M7 提交 `feat(theme): add zero-dep code header/copy button, transparent avatar, and custom 404 page`）
-- M8 提交：the commit containing this record (`feat(theme): add desktop sticky TOC rail with scroll-spy while keeping mobile collapsible TOC`)
+- M8 提交：`994093a`（或 M8 提交 `feat(theme): add desktop sticky TOC rail with scroll-spy while keeping mobile collapsible TOC`）
+- M9 提交：the commit containing this record (`feat(search): add local search.json generator, instant search dropdown, and homepage category pills`)
 
 ## 6. 运行与验证说明（Run Instructions）
 
@@ -70,5 +72,5 @@ npm run server
 
 ## 7. 下一步（Next Steps）
 
-1. 请用户确认更新后的 Phase 3 规划文档（`Product.md`、`Plan.md`、`Session_Handoff.md` 中的 **M7–M9**）。
-2. 用户确认后，连续执行 **M7 → M8 → M9**，完成全量测试与本地浏览器实机核验（不触碰工作区中已有的 5 个未提交文件；推送上线留待本地预览确认后按需执行）。
+1. 本地已可通过 `npx hexo server -p 4000` 实机预览 Phase 3 全套体验（透明底头像、技术专栏胶囊无刷新过滤、顶栏站内秒搜、文章页代码块顶部语言栏与一键复制、大屏右侧 Sticky 浮动目录及自定义 `404.html`）。
+2. 用户确认本地预览效果满意后，可执行 `git push origin main`（或 `npm run deploy`）发布至 `https://blog.heyyao.com/` 并通过 `?v=2.1.0` 自动刷新缓存。
