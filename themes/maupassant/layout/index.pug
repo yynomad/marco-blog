@@ -7,62 +7,65 @@ block title
     title= config.title
 
 block content
-  for post in page.posts.toArray()
-    .post
-      h1.post-title
-        if post.sticky
-          span(class="top-post")= __('Sticky')
-        include _partial/helpers.pug
-        a(href=url_for(post.path))
-          +title(post)
-      .post-meta= post.date.format(config.date_format)
-        if theme.views_counter == true
-          span.post-views(data-view-path=url_for(post.path), data-view-mode='read', style='display:none;')= ' | '
-            span.post-views-count
-            span= ' ' + __('Hits')
-      if theme.disqus.enable == true
-        a.disqus-comment-count(data-disqus-identifier=post.path, href=url_for(post.path) + '#disqus_thread')
-      if theme.changyan
-        a.ds-thread-count(href=url_for(post.path) + '#SOHUCS')
-          span.cy_cmt_count(id='sourceId::' + post.date.valueOf() style='margin: 0 3px 0 1px;') 0
-          span= ' ' + __('Comment')
-      if theme.waline.enable == true
-        a.ds-thread-count(href=url_for(post.path) + '#waline')
-          span.waline-comment-count(data-path=url_for(post.path))
-          span= ' ' + __('Comment')
-      if post.description
-        .post-content
-          != post.description
-      else if post.excerpt
-        .post-content
-          != post.excerpt
-      else if post.content
-        - const content = strip_html(post.content)
-        - let expert = content.substring(0,theme.post_content_length)
-        - content.length > theme.post_content_length ? expert += '...' : ''
-        .post-content
-          != expert
-      p.readmore
-        a(href=url_for(post.path))= __('Readmore')
+  if page.current === 1
+    section.profile-hero
+      if theme.info && theme.info.avatar
+        .profile-hero__avatar-wrap
+          a.profile-hero__avatar-link(href=url_for('about/'), title=__('about'))
+            img.profile-hero__avatar.nofancybox(src=url_for(theme.info.avatar), alt=config.author || config.title)
+          span.profile-hero__badge(aria-hidden='true') 💻
+      if config.subtitle
+        p.profile-hero__bio= config.subtitle
+      if theme.info && theme.info.discription
+        p.profile-hero__motto= theme.info.discription
+      if theme.info && theme.info.outlinkitem
+        .profile-hero__links
+          - for (var i in theme.info.outlinkitem)
+            - var item = theme.info.outlinkitem[i]
+            - var isExternal = item.outlink && item.outlink.indexOf('http') === 0
+            a.profile-hero__social(
+              href=item.outlink,
+              title=item.message,
+              aria-label=item.message,
+              target=isExternal ? '_blank' : null,
+              rel=isExternal ? 'noopener noreferrer' : null
+            )
+              if item.name === 'twitter'
+                svg.profile-hero__svg(viewBox='0 0 24 24', width='16', height='16', fill='currentColor', aria-hidden='true')
+                  path(d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z')
+              else if item.name === 'envelope'
+                i.fa.fa-envelope-o(aria-hidden='true')
+              else
+                i.fa(class='fa-' + item.name, aria-hidden='true')
+
+  section.post-feed
+    for post in page.posts.toArray()
+      article.post-card.post
+        h2.post-card__title.post-title
+          if post.sticky
+            span.top-post= __('Sticky')
+          a.post-card__link(href=url_for(post.path))
+            +title(post)
+        - var summary = post_clean_excerpt(post, 150)
+        if summary
+          p.post-card__excerpt= summary
+        .post-card__footer
+          .post-card__meta
+            time(datetime=post.date.toISOString())= post.date.format(config.date_format)
+            span.meta-dot ·
+            span= post_reading_minutes(post) + ' 分钟阅读'
+            if theme.views_counter == true
+              span.post-views(data-view-path=url_for(post.path), data-view-mode='read', style='display:none;')
+                span.meta-dot ·
+                span.post-views-count
+                span= ' ' + __('Hits')
+          if post.tags && post.tags.length > 0
+            .post-card__tags
+              for tag in post.tags.toArray()
+                a.tag-pill(href=url_for(tag.path))= tag.name
 
   include _partial/paginator.pug
 
-  //- Google AdSense - 内容相关广告
-  if theme.google_adsense
-    ins.adsbygoogle(style='display:block', data-ad-format='autorelaxed', data-ad-client='ca-pub-6713468388362324', data-ad-slot='8739778563')
-    script.
-      (adsbygoogle = window.adsbygoogle || []).push({});
-
-  if theme.disqus.enable == true
-    script#dsq-count-scr(src='//'+ theme.disqus.shortname + '.disqus.com/count.js', async)
-  if theme.changyan
-    script#cy_cmt_num(src='https://changyan.sohu.com/upload/plugins/plugins.list.count.js?clientId=' + theme.changyan, async)
-  if theme.waline.enable == true
-    script(type='module').
-      import { commentCount } from 'https://unpkg.com/@waline/client@v3/dist/comment.js';
-      commentCount({
-        serverURL: '#{theme.waline.serverURL}',
-      });
   if config.mathjax
     include _partial/mathjax.pug
   if config.mathjax2

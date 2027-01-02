@@ -84,4 +84,11 @@ test('generated homepage and post pages embed head FOUC guard, three-state heade
   assert.match(postHtml, /data-giscus-configured-theme=["']preferred_color_scheme["']/);
   assert.match(postHtml, /https:\/\/giscus\.app\/client\.js/);
   assert.match(postHtml, /dark_dimmed/);
+
+  // Homepage renders profile hero and modern post cards without legacy readmore boxes or duplicate sidebar
+  assert.match(indexHtml, /class=["'][^"']*profile-hero[^"']*["']/);
+  assert.match(indexHtml, /class=["'][^"']*post-card[^"']*["']/);
+  assert.match(indexHtml, /分钟阅读/);
+  assert.doesNotMatch(indexHtml, /class=["']readmore["']/);
+  assert.doesNotMatch(indexHtml, /id=["']sidebar["']/);
 });

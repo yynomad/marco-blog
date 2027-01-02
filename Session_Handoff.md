@@ -7,13 +7,13 @@
 
 ## 2. 当前阶段与进度
 
-- **当前里程碑**：**Milestone 5**（M4 已完成并通过验收）。
+- **当前里程碑**：**Milestone 6**（M4、M5 均已完成并通过验收）。
 - **已完成工作**：
   - Phase 1（提交 `920608f`、`539a9fc`、`3a46a04`、`fa6452e`、`389235f`）：完成三态主题系统、Giscus 同步与左对齐修复并部署上线。
   - Phase 2 规划（提交 `e5d661f`）：确认 2024+ 现代卡片与排版升级范围并获用户授权。
-  - **M4 完成**：重构 `base.pug`、`base-without-sidebar.pug`、`helpers.pug`、`footer.pug` 与 `style.scss`，升级为单行吸顶毛玻璃导航栏（含站名、导航项、搜索胶囊与三态切换器）、现代无衬线与等宽字体栈、高对比度亮/暗设计令牌及现代左侧强调线引用块，`npm run build && npm test` 50/50 通过。
+  - **M4 完成**（提交 `6b0bacf`）：升级为单行吸顶毛玻璃导航栏、现代无衬线与等宽字体栈及高对比度亮/暗设计令牌。
+  - **M5 完成**：新增零依赖字数/阅读时长与归档聚合辅助器（`tools/post-stats.js`、`scripts/post-stats.js`、`tests/post-stats.test.js`），将首页 `index.pug` 升级为居中个人 Hero 名片 + 单栏圆角文章卡片流（含干净 2 行摘要、`日期 · 阅读时长 · D1 阅读量`、标签胶囊及现代分页器，移除 `阅读全文 »` 与重复侧栏），`npm run build && npm test` 53/53 通过。
 - **待完成工作（Phase 2）**：
-  - M5：零依赖字数/阅读时长辅助器（`scripts/post-stats.js`）+ 首页个人 Hero 名片与单栏圆角文章卡片流 + 单元测试。
   - M6：现代归档页（单页全量 + 3 张统计概览卡 + 按年可折叠时间轴）+ 文章详情页阅读体验升级（自动目录、双列上下篇卡片）+ 全量构建回归测试。
 - **当前阻塞项（Blockers）**：无。
 
@@ -39,7 +39,8 @@
 - `fa6452e`：`feat(theme): sync Giscus comment theme with light/dark/system switcher`
 - `389235f`：`fix(theme): use left alignment in post-content to prevent stretched letters`
 - `e5d661f`：`docs: add Phase 2 modern card UI and typography redesign plan`
-- M4 提交：the commit containing this record (`feat(theme): upgrade to sticky glass navbar and modern sans-serif typography`)
+- `6b0bacf`：`feat(theme): upgrade to sticky glass navbar and modern sans-serif typography`
+- M5 提交：the commit containing this record (`feat(theme): add homepage profile hero, post cards, and reading time stats`)
 
 ## 6. 运行与验证说明（Run Instructions）
 
@@ -52,4 +53,4 @@ npm run server
 
 ## 7. 下一步（Next Steps）
 
-1. 执行 **Milestone 5**：创建零依赖 `scripts/post-stats.js`（及 `tools/post-stats.js` 纯函数模块与 `tests/post-stats.test.js`），将首页 `index.pug` 升级为居中个人 Hero 名片 + 单栏圆角文章卡片流。
+1. 执行 **Milestone 6**：升级 `/archives/` 为单页全量展示 + 顶部 3 卡统计概览 + 可折叠年份时间轴卡片，并升级文章详情页（`post.pug` / `post_nav.pug` / 自动目录 TOC / 双列上下篇卡片），运行全量 `npm run build && npm test` 验收。
