@@ -1,6 +1,6 @@
-# Implementation Plan — 个人博客三态主题系统（Light / Dark / System）
+# Implementation Plan — 三态主题与 2024+ 现代卡片排版体系
 
-> 当前状态：**全部完成（Completed）** —— M1、M2、M3 均已完成并通过全量测试与静态构建验收。
+> 当前状态：**Phase 1（M1–M3）已上线；Phase 2（M4–M6）待用户确认规划更新后连续执行**。
 
 ## 里程碑总览
 
@@ -9,6 +9,9 @@
 | M1 | 三态主题状态机、首屏防闪烁与页眉胶囊切换控件 | 文档确认 | Done |
 | M2 | 原生 CSS 变量暗色语义色板与响应式组件适配 | M1 | Done |
 | M3 | Giscus 评论区亮/暗主题联动与全量构建回归验证 | M1, M2 | Done |
+| M4 | 现代单行毛玻璃吸顶导航栏 + 全站无衬线字体与亮/暗设计令牌升级 | Phase 2 文档确认 | Pending |
+| M5 | 零依赖字数/阅读时长辅助器 + 首页个人 Hero 名片与单栏圆角文章卡片流 | M4 | Pending |
+| M6 | 现代归档页（3 卡统计概览 + 单页可折叠年份时间轴）与文章详情页阅读升级 | M4, M5 | Pending |
 
 ---
 
@@ -66,3 +69,64 @@
 
 ### 验证命令与预期结果
 - `npm test && npm run build` → 退出码 `0`，所有单元测试、构建集成测试与 Hexo 全站生成均通过。
+
+---
+
+## Milestone 4：现代单行毛玻璃吸顶导航栏 + 全站无衬线字体与亮/暗设计令牌升级
+
+### 子任务（Subtasks）
+1. 重构 `themes/maupassant/layout/base.pug` 与 `base-without-sidebar.pug` 的全局骨架：将老式高页眉 + 右侧固定 1/4 边栏重构为现代单行 Sticky 毛玻璃顶栏（左侧 `#logo` 站名，右侧水平导航菜单、轻量站内搜索入口与 `.theme-switcher` 三态胶囊）+ 居中阅读主容器。
+2. 升级 `themes/maupassant/source/css/style.scss` 设计令牌（Design Tokens）与字体栈：
+   - 彻底移除所有 `"Times New Roman"`, `Cambria`, `Georgia`, `"TIBch"` 衬线字体声明，统一为现代系统与开发者无衬线字体栈及等宽代码/日期字体栈。
+   - 优化亮/暗双模式下的卡片背景、半透明顶栏背景、高对比度标题色（`#111827` / `#f3f4f6`）、柔和边框与悬浮阴影令牌，以及移动端顶栏响应式排版。
+3. 更新并运行构建与样式测试，确保顶栏结构、无衬线字体与三态切换器在亮/暗模式下正常工作。
+
+### 可观察结果与验收标准
+- 页面顶部呈现约 60px 高的现代毛玻璃单行吸顶导航栏，不再出现老式文件夹三面框与衬线字体。
+- 编译后的 `public/css/style.css` 不再包含 `Times New Roman` / `Cambria`。
+
+### 验证命令与预期结果
+- `npm run build && npm test` → 退出码 `0`。
+
+---
+
+## Milestone 5：零依赖字数/阅读时长辅助器 + 首页个人 Hero 名片与单栏圆角文章卡片流
+
+### 子任务（Subtasks）
+1. 新增 `scripts/post-stats.js`（纯 Node 内置逻辑的 Hexo Helper，零外部 npm 依赖）：
+   - `post_word_count(post)`：统计中英文有效字/词数；
+   - `post_word_count_label(post)`：格式化字数展示（如 `3.2k 字` / `850 字`）；
+   - `post_reading_minutes(post)`：估算阅读时长（最少 `1` 分钟）；
+   - `post_clean_excerpt(post, maxLen)`：清理 HTML、在块级标签间保留自然空格（避免小标题与正文粘连）并生成干净摘要；
+   - `site_archive_stats(site)`：聚合全站已发布文章总数、年份跨度、累计总字数与年均篇数。
+2. 重构 `themes/maupassant/layout/index.pug`：
+   - 首页第 1 页顶部渲染居中 **个人 Hero 名片区**（圆形像素马里奥头像、副标题定位、个人简介与 X / Email / GitHub / RSS 社交图标按钮）。
+   - 文章列表升级为单栏 **圆角微边框卡片流**（`.post-card`）：现代无衬线粗体标题、`line-clamp: 2` 整洁两行摘要、底部元信息栏（`日期 · 约 X 分钟 · D1 阅读量`）+ 圆角标签胶囊；移除冗余的 `阅读全文 »` 方框及右侧重复边栏。
+3. 新增 `tests/post-stats.test.js` 并在 `tests/theme-build.test.js` 补充首页 Hero 与文章卡片结构断言（同时确认兼容 `tools/monitor-publish.js` 首页标题校验）。
+
+### 可观察结果与验收标准
+- 首页视觉对齐现代独立开发者博客风格：居中个人名片 + 清晰圆角文章卡片流，无重复侧栏与 `阅读全文 »` 小框，D1 阅读量 `[data-view-path]` 正常挂载。
+
+### 验证命令与预期结果
+- `npm run build && npm test` → 退出码 `0`。
+
+---
+
+## Milestone 6：现代归档页（3 卡统计概览 + 单页可折叠年份时间轴）与文章详情页阅读升级
+
+### 子任务（Subtasks）
+1. 在 `_config.yml` 将 `archive_generator.per_page` 设为 `0`（单页完整展示全站归档，不再每 20 篇截断分页）。
+2. 重构 `themes/maupassant/layout/archive.pug` 与对应 SCSS 样式：
+   - 在主归档页 `/archives/` 顶部展示 **3 张统计概览卡片**（`总文章数`、`年份跨度`、`累计字数`）；在标签/分类筛选页展示清晰的筛选标题与篇数徽章。
+   - 下方按年份分组渲染 **可折叠卡片时间轴**（默认展开以兼顾首屏阅读与 SEO，点击年份头部可折叠/展开，带当年篇数角标；每行展示等宽日期 `MM-DD`、文章标题、右侧字数与 D1 阅读量；彻底移除写死的 `#666` 行内颜色）。
+3. 升级 `themes/maupassant/layout/post.pug`、`page.pug`、`_partial/post_nav.pug` 与正文排版样式：
+   - 文章头部展示大号高对比度无衬线标题 + `发布日期 · 字数 · 预计阅读时长 · D1 阅读量` + 分类/标签胶囊。
+   - 当文章包含二级/三级标题时，自动提供清爽的文章目录（TOC）导航卡片；将老式巨型引号 `blockquote::before` 升级为现代圆角左侧强调线引用块；将底部上下篇链接升级为双列圆角导航卡片（`.post-nav-card`）。
+4. 在 `tests/theme-build.test.js` 补充归档页统计卡、单页全量文章渲染、详情页目录/上下篇卡片与 `<title>` 监控兼容性断言，执行全量 `npm run build && npm test` 并更新 `Plan.md` 与 `Session_Handoff.md`。
+
+### 可观察结果与验收标准
+- `/archives/` 单页展示全站统计概览与按年分组卡片时间轴，亮/暗模式色彩一致。
+- 文章详情页正文、引用块、代码块、自动目录、上下篇卡片与 Giscus 评论区形成统一的现代阅读体验，且全量测试与 Hexo 构建 100% 通过。
+
+### 验证命令与预期结果
+- `npm run build && npm test` → 退出码 `0`。

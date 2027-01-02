@@ -7,22 +7,23 @@
 
 ## 2. 当前阶段与进度
 
-- **当前里程碑**：**全部完成（M1–M3 Completed）**。
+- **当前里程碑**：Phase 1（M1–M3 + 排版对齐修复）已上线；**Phase 2（M4–M6：2024+ 现代卡片与排版体系升级）规划文档已更新，等待用户确认后连续执行**。
 - **已完成工作**：
-  - 完成规划文档并获用户执行授权（提交 `920608f`）。
-  - **M1 完成**（提交 `539a9fc`）：三态状态机、`darkmode.pug` 首屏防闪烁、`theme_switcher.pug` 页眉胶囊模板及单元测试。
-  - **M2 完成**（提交 `3a46a04`）：移除 `style.scss` 原有 `html { filter: invert(100%) }` 全局滤镜，建立 `:root` 与 `html[data-theme='dark']` 语义变量体系，适配全站排版、代码块与 `highlight.js` 暗色语法高亮、页眉胶囊桌面/窄屏响应式布局及配套样式，新增构建产物集成测试 `tests/theme-build.test.js`。
-  - **M3 完成**（提交 `fa6452e`）：改造 `comments.pug` 使 Giscus 在首屏初始化时即匹配博客当前亮/暗主题（`light` / `dark_dimmed`），在 `theme-mode.js` 中补齐即时 `postMessage` 同步与 `loading="lazy"` 懒加载就绪消息同步（含防循环去重与 origin 校验），补充单元与构建测试，并通过全量 `npm run build && npm test` 回归验证及线上部署校验。
-  - **排版修复完成**：移除 `.post-content` 原有的 `text-align: justify; text-justify: distribute;`，改为自然左对齐 `text-align: left;`，修复长域名/英文术语换行时标题与正文英文字母间距被强行拉散的问题，并在 `tests/theme-build.test.js` 补充回归断言。
-- **待完成工作**：无（本次确认范围内里程碑全部完成）。
-- **当前阻塞项（Blockers）**：无。
+  - Phase 1（提交 `920608f`、`539a9fc`、`3a46a04`、`fa6452e`、`389235f`）：完成 `Light / Dark / System` 三态主题、首屏防闪烁、原生 CSS 变量暗色色板、Giscus 评论主题联动与正文左对齐修复，并部署上线至 `https://blog.heyyao.com`。
+  - Phase 2 规划：与用户确认采用“保留现有 Hexo 底座，直接重塑为 2024+ 现代独立开发者卡片与排版体系”（方案 A），更新 `Product.md`、`Plan.md` 与 `Session_Handoff.md`。
+- **待完成工作（Phase 2）**：
+  - M4：单行吸顶毛玻璃导航栏 + 全站现代无衬线字体与亮/暗设计令牌升级。
+  - M5：零依赖字数/阅读时长辅助器（`scripts/post-stats.js`）+ 首页个人 Hero 名片与单栏圆角文章卡片流 + 单元测试。
+  - M6：现代归档页（单页全量 + 3 张统计概览卡 + 按年可折叠时间轴）+ 文章详情页阅读体验升级（自动目录、现代引用块、双列上下篇卡片）+ 全量构建回归测试。
+- **当前阻塞项（Blockers）**：无技术阻塞；等待用户确认更新后的规划文档即可连续执行 M4 → M6。
 
 ## 3. 已确认范围与执行授权状态
 
 - **已确认关键决策**：
   1. **实现方案**：采用原生 CSS Custom Properties 暗色语义色板 + `<head>` 首屏防闪烁 + Giscus `postMessage` 主题实时同步（替代原主题 `filter: invert(100%)` 滤镜反色方案）—— 用户已回复 `y` 确认。
-  2. **UI 位置与形态**：采用 `#header` 页眉右上角三态胶囊分段按钮（`浅色 / 深色 / 跟随系统`），移动端居中自适应 —— 用户已回复 `y` 确认。
-- **执行授权状态**：用户已确认规划文档并授权连续执行 M1 → M3。
+  2. **UI 位置与形态**：采用页眉三态胶囊分段按钮（`浅色 / 深色 / 跟随系统`）—— 用户已回复 `y` 确认。
+  3. **2024+ 现代卡片与排版升级路线**：保留现有 Hexo 自动化与部署底座，直接将主题布局与样式升级为单行毛玻璃顶栏 + 首页 Hero 名片与单栏圆角卡片流 + 统计概览归档页 + 现代无衬线文章详情页（方案 A）—— 用户已回复 `y` 确认。
+- **执行授权状态**：方案 A 已确认；待用户确认更新后的规划文档后，连续执行 M4 → M6。
 
 ## 4. 验证记录（Validation Results）
 
@@ -36,7 +37,8 @@
 - `539a9fc`：`feat(theme): add light/dark/system state machine, FOUC guard, and header switcher`
 - `3a46a04`：`feat(theme): replace invert filter with native CSS dark palette and build tests`
 - `fa6452e`：`feat(theme): sync Giscus comment theme with light/dark/system switcher`
-- 排版修复提交：the commit containing this record (`fix(theme): use left alignment in post-content to prevent stretched letters`)
+- `389235f`：`fix(theme): use left alignment in post-content to prevent stretched letters`
+- Phase 2 规划更新提交：the commit containing this record (`docs: add Phase 2 modern card UI and typography redesign plan`)
 
 ## 6. 运行与验证说明（Run Instructions）
 
@@ -49,4 +51,5 @@ npm run server
 
 ## 7. 下一步（Next Steps）
 
-1. 本地可随时运行 `npm run server`（访问 `http://localhost:4000`）预览页眉三态胶囊切换效果；确认无误后将 `main` 分支推送至远端即可触发 Cloudflare Workers Builds 自动部署上线。
+1. 请用户确认更新后的 `Product.md` 与 `Plan.md`（M4–M6）。
+2. 用户确认后，连续执行 M4 → M6 完成改造、全量测试验证并按需推送上线。
