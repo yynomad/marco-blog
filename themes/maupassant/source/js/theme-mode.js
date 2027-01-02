@@ -141,6 +141,7 @@
       var active = option === normalized;
       if (btn.setAttribute) {
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
       }
       if (btn.classList && typeof btn.classList.toggle === 'function') {
         btn.classList.toggle('is-active', active);
@@ -175,6 +176,35 @@
     var currentPreference = readStoredPreference(storage);
     var currentResolved = resolveTheme(currentPreference, !!(mediaQuery && mediaQuery.matches));
     var lastAckedGiscusTheme = null;
+    var menuOpen = false;
+
+    var dropdown = doc && typeof doc.querySelector === 'function'
+      ? doc.querySelector('[data-theme-dropdown]')
+      : null;
+    var trigger = doc && typeof doc.querySelector === 'function'
+      ? doc.querySelector('.theme-switcher__trigger')
+      : null;
+    var menu = doc && typeof doc.querySelector === 'function'
+      ? doc.querySelector('.theme-switcher__menu')
+      : null;
+
+    function setMenuOpen(nextOpen) {
+      menuOpen = !!nextOpen;
+      if (trigger && typeof trigger.setAttribute === 'function') {
+        trigger.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
+      }
+      if (menu) {
+        menu.hidden = !menuOpen;
+        if (menuOpen && typeof menu.removeAttribute === 'function') {
+          menu.removeAttribute('hidden');
+        } else if (!menuOpen && typeof menu.setAttribute === 'function') {
+          menu.setAttribute('hidden', '');
+        }
+      }
+      if (dropdown && dropdown.classList && typeof dropdown.classList.toggle === 'function') {
+        dropdown.classList.toggle('is-open', menuOpen);
+      }
+    }
 
     function render(notify) {
       var systemDark = !!(mediaQuery && mediaQuery.matches);
@@ -219,6 +249,37 @@
       if (option) {
         setPreference(option);
       }
+      setMenuOpen(false);
+    }
+
+    function handleTriggerClick(event) {
+      if (event && typeof event.stopPropagation === 'function') {
+        event.stopPropagation();
+      }
+      setMenuOpen(!menuOpen);
+    }
+
+    function handleDocumentClick(event) {
+      if (!menuOpen) {
+        return;
+      }
+      var target = event && event.target;
+      if (dropdown && target && typeof dropdown.contains === 'function' && dropdown.contains(target)) {
+        return;
+      }
+      setMenuOpen(false);
+    }
+
+    function handleDocumentKeydown(event) {
+      if (!menuOpen || !event) {
+        return;
+      }
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        setMenuOpen(false);
+        if (trigger && typeof trigger.focus === 'function') {
+          trigger.focus();
+        }
+      }
     }
 
     function handleSystemChange() {
@@ -260,6 +321,15 @@
       }
     }
 
+    if (trigger && typeof trigger.addEventListener === 'function') {
+      trigger.addEventListener('click', handleTriggerClick);
+    }
+
+    if (doc && typeof doc.addEventListener === 'function') {
+      doc.addEventListener('click', handleDocumentClick);
+      doc.addEventListener('keydown', handleDocumentKeydown);
+    }
+
     if (mediaQuery) {
       if (typeof mediaQuery.addEventListener === 'function') {
         mediaQuery.addEventListener('change', handleSystemChange);
@@ -283,6 +353,10 @@
         return currentResolved;
       },
       setPreference: setPreference,
+      isMenuOpen: function() {
+        return menuOpen;
+      },
+      setMenuOpen: setMenuOpen,
       sync: function() {
         render(true);
       },
@@ -291,6 +365,13 @@
           if (typeof buttons[j].removeEventListener === 'function') {
             buttons[j].removeEventListener('click', handleButtonClick);
           }
+        }
+        if (trigger && typeof trigger.removeEventListener === 'function') {
+          trigger.removeEventListener('click', handleTriggerClick);
+        }
+        if (doc && typeof doc.removeEventListener === 'function') {
+          doc.removeEventListener('click', handleDocumentClick);
+          doc.removeEventListener('keydown', handleDocumentKeydown);
         }
         if (mediaQuery) {
           if (typeof mediaQuery.removeEventListener === 'function') {

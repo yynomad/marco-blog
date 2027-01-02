@@ -73,6 +73,8 @@ test('generated homepage and post pages embed head FOUC guard, three-state heade
     // Visible switcher is inside body #header, not inside <head>
     assert.doesNotMatch(headHtml, /theme-switcher/);
     assert.match(bodyHtml, /class=["'][^"']*theme-switcher[^"']*["']/);
+    assert.match(bodyHtml, /class=["'][^"']*theme-switcher__trigger[^"']*["']/);
+    assert.match(bodyHtml, /class=["'][^"']*theme-switcher__menu[^"']*["']/);
     assert.match(bodyHtml, /data-theme-option=["']light["']/);
     assert.match(bodyHtml, /data-theme-option=["']dark["']/);
     assert.match(bodyHtml, /data-theme-option=["']system["']/);
@@ -106,4 +108,8 @@ test('generated homepage and post pages embed head FOUC guard, three-state heade
   assert.match(postHtml, /<title>[^<]+\|\s*小远的blog<\/title>/);
   assert.match(postHtml, /class=["'][^"']*article-detail[^"']*["']/);
   assert.match(postHtml, /class=["'][^"']*post-nav__card[^"']*["']/);
+
+  // About page stays clean without Giscus comment box
+  const aboutHtml = fs.readFileSync(path.join(publicDir, 'about', 'index.html'), 'utf8');
+  assert.doesNotMatch(aboutHtml, /id=["']giscus-comments["']/);
 });

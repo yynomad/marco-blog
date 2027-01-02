@@ -113,15 +113,95 @@ function createMockDom() {
 
   let giscusIframe = null;
   let giscusContainer = null;
+  const docListeners = new Map();
+
+  const triggerAttrs = new Map([['aria-expanded', 'false']]);
+  const triggerHandlers = new Set();
+  let triggerFocused = false;
+  const trigger = {
+    getAttribute(name) {
+      return triggerAttrs.get(name) ?? null;
+    },
+    setAttribute(name, val) {
+      triggerAttrs.set(name, String(val));
+    },
+    addEventListener(type, fn) {
+      if (type === 'click') triggerHandlers.add(fn);
+    },
+    removeEventListener(type, fn) {
+      if (type === 'click') triggerHandlers.delete(fn);
+    },
+    focus() {
+      triggerFocused = true;
+    },
+    wasFocused() {
+      return triggerFocused;
+    },
+    click() {
+      for (const fn of triggerHandlers) {
+        fn({ currentTarget: this, stopPropagation() {} });
+      }
+    }
+  };
+
+  const menuAttrs = new Map([['hidden', '']]);
+  const menu = {
+    hidden: true,
+    setAttribute(name, val) {
+      menuAttrs.set(name, String(val));
+    },
+    removeAttribute(name) {
+      menuAttrs.delete(name);
+    },
+    hasAttribute(name) {
+      return menuAttrs.has(name);
+    }
+  };
+
+  const dropdownClasses = new Set();
+  const dropdown = {
+    classList: {
+      toggle(cls, force) {
+        if (force) dropdownClasses.add(cls);
+        else dropdownClasses.delete(cls);
+      },
+      contains(cls) {
+        return dropdownClasses.has(cls);
+      }
+    },
+    contains(node) {
+      return node === dropdown || node === trigger || node === menu || buttons.includes(node);
+    }
+  };
 
   const doc = {
     documentElement: { dataset: {}, style: {} },
+    addEventListener(type, fn) {
+      if (!docListeners.has(type)) docListeners.set(type, new Set());
+      docListeners.get(type).add(fn);
+    },
+    removeEventListener(type, fn) {
+      docListeners.get(type)?.delete(fn);
+    },
+    dispatchClick(target) {
+      for (const fn of docListeners.get('click') || []) {
+        fn({ target });
+      }
+    },
+    dispatchKeydown(key) {
+      for (const fn of docListeners.get('keydown') || []) {
+        fn({ key });
+      }
+    },
     getElementById(id) {
       return id === 'giscus-comments' ? giscusContainer : null;
     },
     querySelector(selector) {
       if (selector === 'iframe.giscus-frame') return giscusIframe;
       if (selector === '#giscus-comments') return giscusContainer;
+      if (selector === '[data-theme-dropdown]') return dropdown;
+      if (selector === '.theme-switcher__trigger') return trigger;
+      if (selector === '.theme-switcher__menu') return menu;
       return null;
     },
     querySelectorAll(selector) {
@@ -133,6 +213,9 @@ function createMockDom() {
     win,
     doc,
     buttons,
+    trigger,
+    menu,
+    dropdown,
     setGiscus({ configuredTheme = 'preferred_color_scheme', iframe = null } = {}) {
       giscusContainer = {
         getAttribute(name) {
@@ -340,6 +423,52 @@ test('syncs Giscus iframe on theme switches and lazy-load ready message without 
     payload: { giscus: { setConfig: { theme: 'light' } } },
     targetOrigin: GISCUS_ORIGIN
   });
+
+  controller.destroy();
+});
+
+test('dropdown trigger opens menu, selecting option or clicking outside or pressing Escape closes menu', () => {
+  const storage = createMockStorage();
+  const mediaQuery = createMockMediaQuery(false);
+  const { win, doc, buttons, trigger, menu, dropdown } = createMockDom();
+
+  const controller = createThemeController({
+    window: win,
+    document: doc,
+    storage,
+    mediaQuery
+  });
+
+  assert.equal(controller.isMenuOpen(), false);
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  assert.equal(menu.hidden, true);
+
+  // Open dropdown via trigger button
+  trigger.click();
+  assert.equal(controller.isMenuOpen(), true);
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+  assert.equal(menu.hidden, false);
+  assert.equal(dropdown.classList.contains('is-open'), true);
+
+  // Selecting Dark updates theme AND auto-closes dropdown
+  buttons[1].click();
+  assert.equal(controller.getPreference(), 'dark');
+  assert.equal(buttons[1].getAttribute('aria-checked'), 'true');
+  assert.equal(controller.isMenuOpen(), false);
+  assert.equal(menu.hidden, true);
+
+  // Re-open and close via outside click
+  trigger.click();
+  assert.equal(controller.isMenuOpen(), true);
+  doc.dispatchClick({ outside: true });
+  assert.equal(controller.isMenuOpen(), false);
+
+  // Re-open and close via Escape key (restoring focus to trigger)
+  trigger.click();
+  assert.equal(controller.isMenuOpen(), true);
+  doc.dispatchKeydown('Escape');
+  assert.equal(controller.isMenuOpen(), false);
+  assert.equal(trigger.wasFocused(), true);
 
   controller.destroy();
 });

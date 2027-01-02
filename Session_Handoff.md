@@ -13,7 +13,11 @@
   - Phase 2 规划（提交 `e5d661f`）：确认 2024+ 现代卡片与排版升级范围并获用户授权。
   - **M4 完成**（提交 `6b0bacf`）：升级为单行吸顶毛玻璃导航栏、现代无衬线与等宽字体栈及高对比度亮/暗设计令牌。
   - **M5 完成**（提交 `72f8960`）：新增零依赖字数/阅读时长与归档聚合辅助器（`tools/post-stats.js`、`scripts/post-stats.js`、`tests/post-stats.test.js`），将首页 `index.pug` 升级为居中个人 Hero 名片 + 单栏圆角文章卡片流。
-  - **M6 完成**：将 `_config.yml` `archive_generator.per_page` 设为 `0` 实现归档单页全量展示；重构 `archive.pug` 为 **顶部 3 卡统计概览（总文章数 / 年份跨度 / 累计字数）+ 原生 `<details open>` 可折叠年份卡片时间轴**；重构 `post.pug`、`page.pug`、`post_nav.pug`、`tag.pug` 为现代详情阅读页（字数与阅读时长元信息、智能可折叠文章目录 TOC、标签胶囊与双列圆角上下篇导航卡片）；同时将主题静态资源版本号升级至 `version: 2.0.0` 以自动刷新浏览器缓存，全量 `npm run build && npm test` 53/53 通过。
+  - **M6 完成**（提交 `8915198`）：将 `_config.yml` `archive_generator.per_page` 设为 `0` 实现归档单页全量展示；重构 `archive.pug` 为 **顶部 3 卡统计概览（总文章数 / 年份跨度 / 累计字数）+ 原生 `<details open>` 可折叠年份卡片时间轴**；重构 `post.pug`、`page.pug`、`post_nav.pug`、`tag.pug` 为现代详情阅读页；并将主题静态资源版本号升级至 `version: 2.0.0`。
+  - **细节优化**：
+    1. 在 `source/about/index.md` 关闭「关于我」独立页面的评论框（`comments: false`），保留文章详情页 Giscus 评论；
+    2. 按用户预览反馈将顶栏主题切换器从三段胶囊改为 **单图标触发按钮 + 下拉选择菜单**（点击展开 `浅色 / 深色 / 跟随系统` 并带勾选状态，选定自动收起，支持点击外部与 `Escape` 关闭）；
+    3. 将 `after_footer.pug` 中 `fancybox` 脚本由无序 `async` 改为有序 `defer`，消除控制台初始化时序报错。
 - **待完成工作（Phase 2）**：无（M4–M6 全部完成）。
 - **当前阻塞项（Blockers）**：无。
 
@@ -42,7 +46,8 @@
 - `e5d661f`：`docs: add Phase 2 modern card UI and typography redesign plan`
 - `6b0bacf`：`feat(theme): upgrade to sticky glass navbar and modern sans-serif typography`
 - `72f8960`：`feat(theme): add homepage profile hero, post cards, and reading time stats`
-- M6 提交：the commit containing this record (`feat(theme): redesign archive overview timeline and article reading page`)
+- `8915198`：`feat(theme): redesign archive overview timeline and article reading page`
+- 下拉切换器与关于页优化提交：the commit containing this record (`feat(theme): switch theme control to dropdown menu and disable about comments`)
 
 ## 6. 运行与验证说明（Run Instructions）
 

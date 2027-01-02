@@ -2,13 +2,28 @@
 - var labelLight = __('theme_light') !== 'theme_light' ? __('theme_light') : '浅色'
 - var labelDark = __('theme_dark') !== 'theme_dark' ? __('theme_dark') : '深色'
 - var labelSystem = __('theme_system') !== 'theme_system' ? __('theme_system') : '跟随系统'
-.theme-switcher(role='group', aria-label=labelGroup)
-  button.theme-switcher__btn(type='button', data-theme-option='light', aria-pressed='false', title=labelLight, aria-label=labelLight)
-    i.fa.fa-sun-o(aria-hidden='true')
-    span.theme-switcher__text= labelLight
-  button.theme-switcher__btn(type='button', data-theme-option='dark', aria-pressed='false', title=labelDark, aria-label=labelDark)
-    i.fa.fa-moon-o(aria-hidden='true')
-    span.theme-switcher__text= labelDark
-  button.theme-switcher__btn.is-active(type='button', data-theme-option='system', aria-pressed='true', title=labelSystem, aria-label=labelSystem)
-    i.fa.fa-desktop(aria-hidden='true')
-    span.theme-switcher__text= labelSystem
+.theme-switcher(data-theme-dropdown)
+  button.theme-switcher__trigger(
+    type='button'
+    aria-haspopup='menu'
+    aria-expanded='false'
+    aria-label=labelGroup
+    title=labelGroup
+  )
+    i.fa.fa-sun-o.theme-switcher__icon.theme-switcher__icon--light(aria-hidden='true')
+    i.fa.fa-moon-o.theme-switcher__icon.theme-switcher__icon--dark(aria-hidden='true')
+    i.fa.fa-desktop.theme-switcher__icon.theme-switcher__icon--system(aria-hidden='true')
+    i.fa.fa-angle-down.theme-switcher__caret(aria-hidden='true')
+  .theme-switcher__menu(role='menu', aria-label=labelGroup, hidden)
+    button.theme-switcher__btn(type='button', role='menuitemradio', data-theme-option='light', aria-checked='false', aria-pressed='false')
+      i.fa.fa-sun-o.theme-switcher__item-icon(aria-hidden='true')
+      span.theme-switcher__text= labelLight
+      i.fa.fa-check.theme-switcher__check(aria-hidden='true')
+    button.theme-switcher__btn(type='button', role='menuitemradio', data-theme-option='dark', aria-checked='false', aria-pressed='false')
+      i.fa.fa-moon-o.theme-switcher__item-icon(aria-hidden='true')
+      span.theme-switcher__text= labelDark
+      i.fa.fa-check.theme-switcher__check(aria-hidden='true')
+    button.theme-switcher__btn.is-active(type='button', role='menuitemradio', data-theme-option='system', aria-checked='true', aria-pressed='true')
+      i.fa.fa-desktop.theme-switcher__item-icon(aria-hidden='true')
+      span.theme-switcher__text= labelSystem
+      i.fa.fa-check.theme-switcher__check(aria-hidden='true')
