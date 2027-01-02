@@ -3,29 +3,65 @@ extends base
 block title
   if page.category
     title= page.category + ' | ' + config.title
-  if page.tag
+  else if page.tag
     title= page.tag + ' | ' + config.title
-  if page.archive
+  else
     title= __('archive') + ' | ' + config.title
+
 block content
-  if page.category || page.tag
-    h1.label-title=  __('reading_label', page.category || page.tag)
-  .post
-    .post-archive
-      - var allposts = page.posts.toArray().reduce((r, v, i, a, k = -v.date.format('YYYY')) => ((r[k] || (r[k] = [])).push(v), r), {})
-      each posts, year in allposts
-        h2= -year
-        - var months = posts.reduce((r, v, i, a, k = v.date.format('M') + '月') => ((r[k] || (r[k] = [])).push(v), r), {})
-        each mposts, month in months
-          h3(style='margin-left:1em;font-size:1em;color:#666')= month
-          ul.listing(style='margin-left:2em')
-            for post in mposts
-              li
-                span.date= post.date.format('MM-DD')
-                a(href=url_for(post.path), title=post.title)
+  - var isFiltered = !!(page.category || page.tag || page.year || page.month)
+  - var postsList = page.posts.toArray()
+
+  section.archive-page
+    if page.category || page.tag
+      header.archive-hero
+        .archive-hero__eyebrow= page.category ? __('categories') : __('tags')
+        h1.archive-hero__title
+          span= page.category ? page.category : ('# ' + page.tag)
+          span.archive-hero__count= postsList.length + ' 篇'
+    else if page.year
+      header.archive-hero
+        h1.archive-hero__title
+          span= page.year + (page.month ? (' / ' + String(page.month).padStart(2, '0')) : '') + ' 归档'
+          span.archive-hero__count= postsList.length + ' 篇'
+    else
+      - var stats = site_archive_stats(site)
+      header.archive-hero
+        h1.archive-hero__title 文章归档
+        p.archive-hero__desc 按时间轴整理全部技术笔记与独立开发实践。
+      .archive-stats
+        .archive-stat-card
+          .archive-stat-card__value= stats.totalPosts
+          .archive-stat-card__label 总文章数
+        .archive-stat-card
+          .archive-stat-card__value= stats.yearRange
+          .archive-stat-card__label= '年份跨度（' + stats.yearSpan + ' 年）'
+        .archive-stat-card
+          .archive-stat-card__value= stats.totalWordsFormatted
+          .archive-stat-card__label= '累计字数（年均 ' + stats.avgPerYear + ' 篇）'
+
+    - var groupedByYear = postsList.reduce((acc, post) => { var key = -post.date.format('YYYY'); (acc[key] || (acc[key] = [])).push(post); return acc; }, {})
+    .archive-timeline
+      each yearPosts, negYear in groupedByYear
+        - var displayYear = -negYear
+        details.archive-year(open)
+          summary.archive-year__header
+            .archive-year__heading
+              h2.archive-year__title= displayYear
+              span.archive-year__badge= yearPosts.length + ' 篇'
+            i.fa.fa-chevron-right.archive-year__chevron(aria-hidden='true')
+          .archive-year__list
+            for post in yearPosts
+              article.archive-item
+                time.archive-item__date(datetime=post.date.toISOString())= post.date.format('MM-DD')
+                a.archive-item__title(href=url_for(post.path), title=post.title)
                   +title(post)
-                if theme.views_counter == true
-                  span.post-views(data-view-path=url_for(post.path), data-view-mode='read', style='display:none;color:#888;font-size:0.85em;margin-left:0.5em;')
-                    span.post-views-count
-                    span= ' ' + __('Hits')
+                .archive-item__meta
+                  span.archive-item__words= post_word_count_label(post) + ' 字'
+                  if theme.views_counter == true
+                    span.post-views.archive-item__views(data-view-path=url_for(post.path), data-view-mode='read', style='display:none;')
+                      span.meta-dot ·
+                      span.post-views-count
+                      span= ' ' + __('Hits')
+
   include _partial/paginator.pug

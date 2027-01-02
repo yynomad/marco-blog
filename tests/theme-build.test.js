@@ -91,4 +91,19 @@ test('generated homepage and post pages embed head FOUC guard, three-state heade
   assert.match(indexHtml, /分钟阅读/);
   assert.doesNotMatch(indexHtml, /class=["']readmore["']/);
   assert.doesNotMatch(indexHtml, /id=["']sidebar["']/);
+
+  // Archive page renders single-page stats overview and collapsible year timeline without hardcoded #666 styles
+  const archiveHtml = fs.readFileSync(path.join(publicDir, 'archives', 'index.html'), 'utf8');
+  assert.match(archiveHtml, /class=["'][^"']*archive-stats[^"']*["']/);
+  assert.match(archiveHtml, /总文章数/);
+  assert.match(archiveHtml, /年份跨度/);
+  assert.match(archiveHtml, /累计字数/);
+  assert.match(archiveHtml, /<details class=["'][^"']*archive-year[^"']*["'] open/);
+  assert.doesNotMatch(archiveHtml, /color:#666/i);
+  assert.equal(fs.existsSync(path.join(publicDir, 'archives', 'page', '2', 'index.html')), false);
+
+  // Article detail page keeps monitor-compatible <title>, reading metadata, and card-based post-nav
+  assert.match(postHtml, /<title>[^<]+\|\s*小远的blog<\/title>/);
+  assert.match(postHtml, /class=["'][^"']*article-detail[^"']*["']/);
+  assert.match(postHtml, /class=["'][^"']*post-nav__card[^"']*["']/);
 });

@@ -7,14 +7,14 @@
 
 ## 2. 当前阶段与进度
 
-- **当前里程碑**：**Milestone 6**（M4、M5 均已完成并通过验收）。
+- **当前里程碑**：**全部完成（Phase 1 M1–M3 & Phase 2 M4–M6 Completed）**。
 - **已完成工作**：
   - Phase 1（提交 `920608f`、`539a9fc`、`3a46a04`、`fa6452e`、`389235f`）：完成三态主题系统、Giscus 同步与左对齐修复并部署上线。
   - Phase 2 规划（提交 `e5d661f`）：确认 2024+ 现代卡片与排版升级范围并获用户授权。
   - **M4 完成**（提交 `6b0bacf`）：升级为单行吸顶毛玻璃导航栏、现代无衬线与等宽字体栈及高对比度亮/暗设计令牌。
-  - **M5 完成**：新增零依赖字数/阅读时长与归档聚合辅助器（`tools/post-stats.js`、`scripts/post-stats.js`、`tests/post-stats.test.js`），将首页 `index.pug` 升级为居中个人 Hero 名片 + 单栏圆角文章卡片流（含干净 2 行摘要、`日期 · 阅读时长 · D1 阅读量`、标签胶囊及现代分页器，移除 `阅读全文 »` 与重复侧栏），`npm run build && npm test` 53/53 通过。
-- **待完成工作（Phase 2）**：
-  - M6：现代归档页（单页全量 + 3 张统计概览卡 + 按年可折叠时间轴）+ 文章详情页阅读体验升级（自动目录、双列上下篇卡片）+ 全量构建回归测试。
+  - **M5 完成**（提交 `72f8960`）：新增零依赖字数/阅读时长与归档聚合辅助器（`tools/post-stats.js`、`scripts/post-stats.js`、`tests/post-stats.test.js`），将首页 `index.pug` 升级为居中个人 Hero 名片 + 单栏圆角文章卡片流。
+  - **M6 完成**：将 `_config.yml` `archive_generator.per_page` 设为 `0` 实现归档单页全量展示；重构 `archive.pug` 为 **顶部 3 卡统计概览（总文章数 / 年份跨度 / 累计字数）+ 原生 `<details open>` 可折叠年份卡片时间轴**；重构 `post.pug`、`page.pug`、`post_nav.pug`、`tag.pug` 为现代详情阅读页（字数与阅读时长元信息、智能可折叠文章目录 TOC、标签胶囊与双列圆角上下篇导航卡片）；同时将主题静态资源版本号升级至 `version: 2.0.0` 以自动刷新浏览器缓存，全量 `npm run build && npm test` 53/53 通过。
+- **待完成工作（Phase 2）**：无（M4–M6 全部完成）。
 - **当前阻塞项（Blockers）**：无。
 
 ## 3. 已确认范围与执行授权状态
@@ -29,7 +29,8 @@
 
 - M1 单元测试：`npm test` → 47/47 通过。
 - M2 构建与测试：`npm ci && npm run build && npm test` → Hexo 静态构建零错误通过，49/49 测试通过。
-- M3 全量回归验证：`npm run build && npm test` → Hexo 生成 92 个静态文件零错误通过，`node:test` 全量 **50/50** 用例全部通过（含三态切换、系统事件跟随、旧存储迁移、异常降级、跨标签页同步、Giscus 实时与懒加载 `postMessage` 同步、CSS 语义变量与 HTML 注入结构校验）。
+- M3 全量回归验证：`npm run build && npm test` → Hexo 生成 92 个静态文件零错误通过，`node:test` 全量 **50/50** 用例全部通过。
+- Phase 2（M4–M6）全量回归验证：`npm run build && npm test` → Hexo 生成 90 个静态文件（归档合并为单页全量展示）零错误通过，`node:test` 全量 **53/53** 用例全部通过。
 
 ## 5. 相关提交（Related Commits）
 
@@ -40,7 +41,8 @@
 - `389235f`：`fix(theme): use left alignment in post-content to prevent stretched letters`
 - `e5d661f`：`docs: add Phase 2 modern card UI and typography redesign plan`
 - `6b0bacf`：`feat(theme): upgrade to sticky glass navbar and modern sans-serif typography`
-- M5 提交：the commit containing this record (`feat(theme): add homepage profile hero, post cards, and reading time stats`)
+- `72f8960`：`feat(theme): add homepage profile hero, post cards, and reading time stats`
+- M6 提交：the commit containing this record (`feat(theme): redesign archive overview timeline and article reading page`)
 
 ## 6. 运行与验证说明（Run Instructions）
 
@@ -53,4 +55,4 @@ npm run server
 
 ## 7. 下一步（Next Steps）
 
-1. 执行 **Milestone 6**：升级 `/archives/` 为单页全量展示 + 顶部 3 卡统计概览 + 可折叠年份时间轴卡片，并升级文章详情页（`post.pug` / `post_nav.pug` / 自动目录 TOC / 双列上下篇卡片），运行全量 `npm run build && npm test` 验收。
+1. 本地可通过 `npm run server` 预览升级后的现代卡片与排版体系，或由用户确认后执行 `git push origin main` 自动部署上线并刷新静态资源缓存（`?v=2.0.0`）。

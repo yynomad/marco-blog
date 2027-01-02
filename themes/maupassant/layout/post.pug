@@ -4,53 +4,42 @@ block title
   title= page.title + ' | ' + config.title
 
 block content
-  .post
-    h1.post-title= page.title
-    .post-meta= page.date.format(config.date_format)
-      if page.categories.length > 0
-        span= ' | '
-        span.category
-          for category in page.categories.toArray()
-            a(href=url_for(category.path))= category.name
-      if theme.busuanzi == true
-        script(src='https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js', async)
-        span#busuanzi_container_page_pv= ' | '
-          span#busuanzi_value_page_pv
-          span= ' ' + __('Hits')
-      if theme.views_counter == true
-        span.post-views(data-view-path=url_for(page.path), data-view-mode='hit', style='display:none;')= ' | '
-          span.post-views-count
-          span= ' ' + __('Hits')
-      if theme.wordcount == true
-        include _partial/wordcount.pug
-    if theme.disqus.enable == true
-      a.disqus-comment-count(data-disqus-identifier=page.path, href=url_for(page.path) + '#disqus_thread')
-    if theme.changyan
-      a.ds-thread-count(href=url_for(page.path) + '#SOHUCS')
-        span#changyan_count_unit(style='font-size: 15px; color: #6E7173;') 0
-        span= ' ' + __('Comment')
-      script(src='https://assets.changyan.sohu.com/upload/plugins/plugins.count.js', async)
-    if theme.valine.enable == true
-      a.disqus-comment-count(href=url_for(page.path) + '#vcomment')
-        span.valine-comment-count(data-xid=url_for(page.path))
-        span= ' ' + __('Comment')
-    if theme.waline.enable == true
-      a.disqus-comment-count(href=url_for(page.path) + '#waline')
-        span.waline-comment-count(id=url_for(page.path))
-        span= ' ' + __('Comment')
-    if page.toc
-      .clear
-        #toc.toc-article
-          .toc-title= __('contents')
-          != toc(page.content, {list_number: theme.toc_number})
+  article.post.article-detail
+    header.article-header
+      h1.post-title.article-title= page.title
+      .article-meta
+        time(datetime=page.date.toISOString())= page.date.format(config.date_format)
+        span.meta-dot ·
+        span= post_word_count_label(page) + ' 字'
+        span.meta-dot ·
+        span= '约 ' + post_reading_minutes(page) + ' 分钟阅读'
+        if page.categories && page.categories.length > 0
+          span.meta-dot ·
+          span.article-categories
+            for category in page.categories.toArray()
+              a(href=url_for(category.path))= category.name
+        if theme.busuanzi == true
+          script(src='https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js', async)
+          span#busuanzi_container_page_pv
+            span.meta-dot ·
+            span#busuanzi_value_page_pv
+            span= ' ' + __('Hits')
+        if theme.views_counter == true
+          span.post-views(data-view-path=url_for(page.path), data-view-mode='hit', style='display:none;')
+            span.meta-dot ·
+            span.post-views-count
+            span= ' ' + __('Hits')
+
+    - var tocContent = page.toc !== false ? toc(page.content, { list_number: false, max_depth: 3 }) : ''
+    if tocContent && tocContent.trim().length > 0
+      details.article-toc(open=page.toc === true)
+        summary.article-toc__summary
+          span.article-toc__label= __('contents')
+          i.fa.fa-chevron-right.article-toc__chevron(aria-hidden='true')
+        .article-toc__body!= tocContent
+
     .post-content
       != page.content
-
-    //- Google AdSense - 内容相关广告
-    if theme.google_adsense
-      ins.adsbygoogle(style='display:block', data-ad-format='autorelaxed', data-ad-client='ca-pub-6713468388362324', data-ad-slot='8739778563')
-      script.
-        (adsbygoogle = window.adsbygoogle || []).push({});
 
     if theme.donate.enable == true && page.donate != false
       include _widget/donate.pug
