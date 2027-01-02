@@ -7,15 +7,15 @@
 
 ## 2. 当前阶段与进度
 
-- **当前里程碑**：Phase 1（M1–M3 + 排版对齐修复）已上线；**Phase 2（M4–M6：2024+ 现代卡片与排版体系升级）规划文档已更新，等待用户确认后连续执行**。
+- **当前里程碑**：**Milestone 5**（M4 已完成并通过验收）。
 - **已完成工作**：
-  - Phase 1（提交 `920608f`、`539a9fc`、`3a46a04`、`fa6452e`、`389235f`）：完成 `Light / Dark / System` 三态主题、首屏防闪烁、原生 CSS 变量暗色色板、Giscus 评论主题联动与正文左对齐修复，并部署上线至 `https://blog.heyyao.com`。
-  - Phase 2 规划：与用户确认采用“保留现有 Hexo 底座，直接重塑为 2024+ 现代独立开发者卡片与排版体系”（方案 A），更新 `Product.md`、`Plan.md` 与 `Session_Handoff.md`。
+  - Phase 1（提交 `920608f`、`539a9fc`、`3a46a04`、`fa6452e`、`389235f`）：完成三态主题系统、Giscus 同步与左对齐修复并部署上线。
+  - Phase 2 规划（提交 `e5d661f`）：确认 2024+ 现代卡片与排版升级范围并获用户授权。
+  - **M4 完成**：重构 `base.pug`、`base-without-sidebar.pug`、`helpers.pug`、`footer.pug` 与 `style.scss`，升级为单行吸顶毛玻璃导航栏（含站名、导航项、搜索胶囊与三态切换器）、现代无衬线与等宽字体栈、高对比度亮/暗设计令牌及现代左侧强调线引用块，`npm run build && npm test` 50/50 通过。
 - **待完成工作（Phase 2）**：
-  - M4：单行吸顶毛玻璃导航栏 + 全站现代无衬线字体与亮/暗设计令牌升级。
   - M5：零依赖字数/阅读时长辅助器（`scripts/post-stats.js`）+ 首页个人 Hero 名片与单栏圆角文章卡片流 + 单元测试。
-  - M6：现代归档页（单页全量 + 3 张统计概览卡 + 按年可折叠时间轴）+ 文章详情页阅读体验升级（自动目录、现代引用块、双列上下篇卡片）+ 全量构建回归测试。
-- **当前阻塞项（Blockers）**：无技术阻塞；等待用户确认更新后的规划文档即可连续执行 M4 → M6。
+  - M6：现代归档页（单页全量 + 3 张统计概览卡 + 按年可折叠时间轴）+ 文章详情页阅读体验升级（自动目录、双列上下篇卡片）+ 全量构建回归测试。
+- **当前阻塞项（Blockers）**：无。
 
 ## 3. 已确认范围与执行授权状态
 
@@ -38,7 +38,8 @@
 - `3a46a04`：`feat(theme): replace invert filter with native CSS dark palette and build tests`
 - `fa6452e`：`feat(theme): sync Giscus comment theme with light/dark/system switcher`
 - `389235f`：`fix(theme): use left alignment in post-content to prevent stretched letters`
-- Phase 2 规划更新提交：the commit containing this record (`docs: add Phase 2 modern card UI and typography redesign plan`)
+- `e5d661f`：`docs: add Phase 2 modern card UI and typography redesign plan`
+- M4 提交：the commit containing this record (`feat(theme): upgrade to sticky glass navbar and modern sans-serif typography`)
 
 ## 6. 运行与验证说明（Run Instructions）
 
@@ -51,5 +52,4 @@ npm run server
 
 ## 7. 下一步（Next Steps）
 
-1. 请用户确认更新后的 `Product.md` 与 `Plan.md`（M4–M6）。
-2. 用户确认后，连续执行 M4 → M6 完成改造、全量测试验证并按需推送上线。
+1. 执行 **Milestone 5**：创建零依赖 `scripts/post-stats.js`（及 `tools/post-stats.js` 纯函数模块与 `tests/post-stats.test.js`），将首页 `index.pug` 升级为居中个人 Hero 名片 + 单栏圆角文章卡片流。

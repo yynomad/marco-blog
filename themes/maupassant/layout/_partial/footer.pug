@@ -1,9 +1,13 @@
-#footer= 'Copyright © ' + date(Date.now(), 'YYYY') + ' '
-  a(href=url_for('.'), rel='nofollow')= config.title + '.'
-  |  Powered by
-  a(rel='nofollow', target='_blank', href='https://hexo.io')  Hexo.
-  a(rel='nofollow', target='_blank', href='https://github.com/tufu9441/maupassant-hexo')  Theme
-  |  by
-  a(rel='nofollow', target='_blank', href='https://github.com/pagecho')  Cho.
-  if theme.icp
-    a(rel='nofollow', target='_blank', href='https://beian.miit.gov.cn/')=  theme.icp
+footer#footer
+  .footer-inner
+    span= '© ' + date(Date.now(), 'YYYY') + ' '
+    a(href=url_for('.'), rel='nofollow')= config.title
+    span.footer-sep ·
+    span Powered by 
+    a(rel='nofollow', target='_blank', href='https://hexo.io') Hexo
+    if config.feed
+      span.footer-sep ·
+      a(href=url_for(config.feed.path)) RSS
+    if theme.icp
+      span.footer-sep ·
+      a(rel='nofollow', target='_blank', href='https://beian.miit.gov.cn/')= theme.icp

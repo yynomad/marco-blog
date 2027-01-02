@@ -47,6 +47,9 @@ test('generated CSS uses native CSS custom properties for light/dark palette wit
   assert.doesNotMatch(css, /text-justify:\s*distribute/i);
   assert.match(css, /\.post\s+\.post-content\s*\{[^}]*text-align:\s*left/i);
   assert.doesNotMatch(css, /\.post\s+\.post-content\s*\{[^}]*text-align:\s*justify/i);
+  assert.doesNotMatch(css, /Times New Roman|Cambria|Georgia|TIBch/i);
+  assert.match(css, /#header[\s\S]*?position:\s*sticky/i);
+  assert.match(css, /backdrop-filter:\s*saturate\(180%\)\s*blur\(12px\)/i);
 });
 
 test('generated homepage and post pages embed head FOUC guard, three-state header capsule, and theme-mode script', () => {

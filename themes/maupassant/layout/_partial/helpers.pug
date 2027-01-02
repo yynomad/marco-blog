@@ -1,17 +1,8 @@
 mixin a_with_current(href, content, id)
   - var url = url_for(href)
-  if (href == '.' && (is_home() || is_post())) || is_current(href)
-    a.current(href=url)
-      i(class='fa' + ' ' + id)= ' ' + content
-  else if (href == 'archives/' && is_tag())
-    a.current(href=url)
-      i(class='fa' + ' ' + id)= ' ' + content
-  else if (href == 'archives/' && is_category())
-    a.current(href=url)
-      i(class='fa' + ' ' + id)= ' ' + content
-  else
-    a(href=url)
-      i(class='fa' + ' ' + id)= ' ' + content
+  - var active = ((href == '.' && is_home()) || is_current(href) || (href == 'archives/' && (is_archive() || is_tag() || is_category())))
+  a(href=url, class=active ? 'current' : null)
+    span.nav-label= content
 
 mixin title(page)
   if page
