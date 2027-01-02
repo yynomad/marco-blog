@@ -4,55 +4,63 @@ block title
   title= page.title + ' | ' + config.title
 
 block content
-  article.post.article-detail
-    header.article-header
-      h1.post-title.article-title= page.title
-      .article-meta
-        time(datetime=page.date.toISOString())= page.date.format(config.date_format)
-        span.meta-dot ·
-        span= post_word_count_label(page) + ' 字'
-        span.meta-dot ·
-        span= '约 ' + post_reading_minutes(page) + ' 分钟阅读'
-        if page.categories && page.categories.length > 0
+  - var tocContent = page.toc !== false ? toc(page.content, { list_number: false, max_depth: 3 }) : ''
+  - var hasToc = Boolean(tocContent && tocContent.trim().length > 0)
+  .article-layout(class=hasToc ? 'article-layout--with-toc' : null)
+    article.post.article-detail
+      header.article-header
+        h1.post-title.article-title= page.title
+        .article-meta
+          time(datetime=page.date.toISOString())= page.date.format(config.date_format)
           span.meta-dot ·
-          span.article-categories
-            for category in page.categories.toArray()
-              a(href=url_for(category.path))= category.name
-        if theme.busuanzi == true
-          script(src='https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js', async)
-          span#busuanzi_container_page_pv
+          span= post_word_count_label(page) + ' 字'
+          span.meta-dot ·
+          span= '约 ' + post_reading_minutes(page) + ' 分钟阅读'
+          if page.categories && page.categories.length > 0
             span.meta-dot ·
-            span#busuanzi_value_page_pv
-            span= ' ' + __('Hits')
-        if theme.views_counter == true
-          span.post-views(data-view-path=url_for(page.path), data-view-mode='hit', style='display:none;')
-            span.meta-dot ·
-            span.post-views-count
-            span= ' ' + __('Hits')
+            span.article-categories
+              for category in page.categories.toArray()
+                a(href=url_for(category.path))= category.name
+          if theme.busuanzi == true
+            script(src='https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js', async)
+            span#busuanzi_container_page_pv
+              span.meta-dot ·
+              span#busuanzi_value_page_pv
+              span= ' ' + __('Hits')
+          if theme.views_counter == true
+            span.post-views(data-view-path=url_for(page.path), data-view-mode='hit', style='display:none;')
+              span.meta-dot ·
+              span.post-views-count
+              span= ' ' + __('Hits')
 
-    - var tocContent = page.toc !== false ? toc(page.content, { list_number: false, max_depth: 3 }) : ''
-    if tocContent && tocContent.trim().length > 0
-      details.article-toc(open=page.toc === true)
-        summary.article-toc__summary
-          span.article-toc__label= __('contents')
-          i.fa.fa-chevron-right.article-toc__chevron(aria-hidden='true')
-        .article-toc__body!= tocContent
+      if hasToc
+        details.article-toc.article-toc--inline(open=page.toc === true)
+          summary.article-toc__summary
+            span.article-toc__label= __('contents')
+            i.fa.fa-chevron-right.article-toc__chevron(aria-hidden='true')
+          .article-toc__body!= tocContent
 
-    .post-content
-      != page.content
+      .post-content
+        != page.content
 
-    if theme.donate.enable == true && page.donate != false
-      include _widget/donate.pug
+      if theme.donate.enable == true && page.donate != false
+        include _widget/donate.pug
 
-    if theme.post_copyright.enable == true && page.copyright != false
-      include _widget/copyright.pug
+      if theme.post_copyright.enable == true && page.copyright != false
+        include _widget/copyright.pug
 
-    if theme.shareto == true
-      script(type='text/javascript', src=url_for(theme.js) + '/share.js' + '?v=' + theme.version, async)
-      a.article-share-link(data-url=page.permalink, data-id=page._id, data-qrcode=qrcode(page.permalink))= __('shareto')
+      if theme.shareto == true
+        script(type='text/javascript', src=url_for(theme.js) + '/share.js' + '?v=' + theme.version, async)
+        a.article-share-link(data-url=page.permalink, data-id=page._id, data-qrcode=qrcode(page.permalink))= __('shareto')
 
-    include _partial/tag.pug
-    include _partial/post_nav.pug
+      include _partial/tag.pug
+      include _partial/post_nav.pug
 
-    if page.comments
-      include _partial/comments.pug
+      if page.comments
+        include _partial/comments.pug
+
+    if hasToc
+      aside.article-toc-rail(aria-label=__('contents'))
+        .article-toc-rail__inner
+          .article-toc-rail__title= __('contents')
+          nav.article-toc-rail__nav!= tocContent

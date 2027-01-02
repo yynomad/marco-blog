@@ -129,4 +129,17 @@ test('generated homepage and post pages embed head FOUC guard, three-state heade
   assert.match(notFoundHtml, /class=["'][^"']*not-found-panel[^"']*["']/);
   assert.match(notFoundHtml, /返回博客首页/);
   assert.doesNotMatch(notFoundHtml, /id=["']giscus-comments["']/);
+
+  // M8: Dual TOC structure (mobile inline collapsible + desktop sticky rail) and scroll-spy script
+  const tocPostPath = path.join(publicDir, 'rds-ha-failover-design');
+  assert.equal(fs.statSync(tocPostPath).isFile(), true, 'expected rds-ha-failover-design post HTML');
+  const tocPostHtml = fs.readFileSync(tocPostPath, 'utf8');
+  assert.match(tocPostHtml, /class=["'][^"']*article-layout--with-toc[^"']*["']/);
+  assert.match(tocPostHtml, /class=["'][^"']*article-toc--inline[^"']*["']/);
+  assert.match(tocPostHtml, /class=["'][^"']*article-toc-rail[^"']*["']/);
+  assert.match(tocPostHtml, /\/js\/toc-spy\.js/);
+
+  const builtStyleCss = fs.readFileSync(path.join(publicDir, 'css', 'style.css'), 'utf8');
+  assert.match(builtStyleCss, /scroll-margin-top:\s*78px/);
+  assert.match(builtStyleCss, /@media screen and \(min-width:\s*1260px\)/);
 });

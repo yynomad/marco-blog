@@ -51,5 +51,6 @@ if theme.views_counter == true
 if theme.dark == true
   script(type='text/javascript', src=url_for(theme.js) + '/theme-mode.js' + '?v=' + theme.version)
 
+script(type='text/javascript', src=url_for(theme.js) + '/toc-spy.js' + '?v=' + theme.version, defer)
 script(type='text/javascript', src=url_for(theme.js) + '/codeblock-resizer.js' + '?v=' + theme.version)
 script(type='text/javascript', src=url_for(theme.js) + '/smartresize.js' + '?v=' + theme.version)
