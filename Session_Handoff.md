@@ -7,7 +7,7 @@
 
 ## 2. 当前阶段与进度
 
-- **当前里程碑**：**全部完成（Phase 1 M1–M3 & Phase 2 M4–M6 Completed）**。
+- **当前里程碑**：**Phase 1 (M1–M3) & Phase 2 (M4–M6) 已完成；Phase 3 (M7–M9) 规划文档已更新，等待用户确认后连续执行。**
 - **已完成工作**：
   - Phase 1（提交 `920608f`、`539a9fc`、`3a46a04`、`fa6452e`、`389235f`）：完成三态主题系统、Giscus 同步与左对齐修复并部署上线。
   - Phase 2 规划（提交 `e5d661f`）：确认 2024+ 现代卡片与排版升级范围并获用户授权。
@@ -19,15 +19,20 @@
     2. 按用户预览反馈将顶栏主题切换器从三段胶囊改为 **单图标触发按钮 + 下拉选择菜单**（点击展开 `浅色 / 深色 / 跟随系统` 并带勾选状态，选定自动收起，支持点击外部与 `Escape` 关闭）；
     3. 将 `after_footer.pug` 中 `fancybox` 脚本由无序 `async` 改为有序 `defer`，消除控制台初始化时序报错。
 - **待完成工作（Phase 2）**：无（M4–M6 全部完成）。
-- **当前阻塞项（Blockers）**：无。
+- **待完成工作（Phase 3）**：
+  - [ ] **M7**：代码块顶部语言栏与零依赖一键复制 + 透明底像素头像与自定义 404 页
+  - [ ] **M8**：文章详情页大屏右侧 Sticky 浮动目录（TOC）+ 窄屏保留顶部折叠目录
+  - [ ] **M9**：构建期本地 `search.json` + 站内即时秒搜浮层 + 首页分类专栏胶囊筛选
+- **当前阻塞项（Blockers）**：无（等待用户确认更新后的 Phase 3 规划文档）。
 
 ## 3. 已确认范围与执行授权状态
 
 - **已确认关键决策**：
   1. **实现方案**：采用原生 CSS Custom Properties 暗色语义色板 + `<head>` 首屏防闪烁 + Giscus `postMessage` 主题实时同步（替代原主题 `filter: invert(100%)` 滤镜反色方案）—— 用户已回复 `y` 确认。
   2. **UI 位置与形态**：采用页眉三态胶囊分段按钮（`浅色 / 深色 / 跟随系统`）—— 用户已回复 `y` 确认。
-  3. **2024+ 现代卡片与排版升级路线**：保留现有 Hexo 自动化与部署底座，直接将主题布局与样式升级为单行毛玻璃顶栏 + 首页 Hero 名片与单栏圆角卡片流 + 统计概览归档页 + 现代无衬线文章详情页（方案 A）—— 用户已回复 `y` 确认。
-- **执行授权状态**：方案 A 已确认；待用户确认更新后的规划文档后，连续执行 M4 → M6。
+  3. **2024+ 现代卡片与排版升级路线**：保留现有 Hexo 自动化与部署底座，直接将主题布局与样式升级为单行毛玻璃顶栏 + 首页 Hero 名片与单栏圆角卡片流 + 统计概览归档页 + 现代无衬线文章详情页（方案 A）—— 用户已回复 `y` 确认并已完成上线。
+  4. **Phase 3 体验移植决策**：在与本地 TanStarter 版同屏对比后，用户明确选择保留 `marco-blog` Hexo 底座与自动化发布链路，将 TanStarter 版胜出的 3 项核心体验（代码块顶部语言栏与一键复制、大屏右侧 sticky 浮动目录 + 窄屏折叠、Hexo 构建期本地 JSON 站内即时秒搜 + 分类胶囊）连同自定义 404 页与头像透明底一并落地到 `marco-blog`。
+- **执行授权状态**：Phase 3 范围与技术路线已明确；按全局规则完成 `Product.md`、`Plan.md`、`Session_Handoff.md` 更新，待用户确认后立即连续执行 **M7 → M9**。
 
 ## 4. 验证记录（Validation Results）
 
@@ -47,7 +52,8 @@
 - `6b0bacf`：`feat(theme): upgrade to sticky glass navbar and modern sans-serif typography`
 - `72f8960`：`feat(theme): add homepage profile hero, post cards, and reading time stats`
 - `8915198`：`feat(theme): redesign archive overview timeline and article reading page`
-- 下拉切换器与关于页优化提交：the commit containing this record (`feat(theme): switch theme control to dropdown menu and disable about comments`)
+- `b1bdc3c`：`feat(theme): switch theme control to dropdown menu and disable about comments`
+- Phase 3 规划文档更新提交：the commit containing this record (`docs: add Phase 3 plan for code copy bar, sticky TOC, local search/categories, 404, and transparent avatar`)
 
 ## 6. 运行与验证说明（Run Instructions）
 
@@ -60,4 +66,5 @@ npm run server
 
 ## 7. 下一步（Next Steps）
 
-1. 本地可通过 `npm run server` 预览升级后的现代卡片与排版体系，或由用户确认后执行 `git push origin main` 自动部署上线并刷新静态资源缓存（`?v=2.0.0`）。
+1. 请用户确认更新后的 Phase 3 规划文档（`Product.md`、`Plan.md`、`Session_Handoff.md` 中的 **M7–M9**）。
+2. 用户确认后，连续执行 **M7 → M8 → M9**，完成全量测试与本地浏览器实机核验（不触碰工作区中已有的 5 个未提交文件；推送上线留待本地预览确认后按需执行）。

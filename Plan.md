@@ -1,6 +1,6 @@
 # Implementation Plan — 三态主题与 2024+ 现代卡片排版体系
 
-> 当前状态：**全部完成（Phase 1 M1–M3 & Phase 2 M4–M6 Completed）** —— 均已通过全量测试与静态构建验收。
+> 当前状态：**Phase 1 (M1–M3) & Phase 2 (M4–M6) 已完成；Phase 3 (M7–M9) 规划就绪，待确认后执行。**
 
 ## 里程碑总览
 
@@ -12,6 +12,9 @@
 | M4 | 现代单行毛玻璃吸顶导航栏 + 全站无衬线字体与亮/暗设计令牌升级 | Phase 2 文档确认 | Done |
 | M5 | 零依赖字数/阅读时长辅助器 + 首页个人 Hero 名片与单栏圆角文章卡片流 | M4 | Done |
 | M6 | 现代归档页（3 卡统计概览 + 单页可折叠年份时间轴）与文章详情页阅读升级 | M4, M5 | Done |
+| M7 | 代码块顶部语言栏与零依赖一键复制 + 透明底头像与自定义 404 页 | Phase 3 文档确认 | Pending |
+| M8 | 文章详情页大屏右侧 Sticky 浮动目录（TOC）+ 窄屏保留顶部折叠目录 | M7 | Pending |
+| M9 | 构建期本地 `search.json` + 站内即时秒搜浮层 + 首页分类专栏胶囊筛选 | M7, M8 | Pending |
 
 ---
 
@@ -127,6 +130,72 @@
 ### 可观察结果与验收标准
 - `/archives/` 单页展示全站统计概览与按年分组卡片时间轴，亮/暗模式色彩一致。
 - 文章详情页正文、引用块、代码块、自动目录、上下篇卡片与 Giscus 评论区形成统一的现代阅读体验，且全量测试与 Hexo 构建 100% 通过。
+
+### 验证命令与预期结果
+- `npm run build && npm test` → 退出码 `0`。
+
+---
+
+## Milestone 7：代码块顶部语言栏与零依赖一键复制 + 透明底头像与自定义 404 页
+
+### 子任务（Subtasks）
+1. 重写 `themes/maupassant/source/js/copycode.js` 与 `copycode.scss` / `style.scss`（支持浏览器运行与 Node CommonJS 单测导出）：
+   - 移除对外部 `unpkg.com` `clipboard.min.js` 与 `toastr` 的依赖（清理 `head.pug` 中对应的外链脚本/样式）；
+   - 为每个 `figure.highlight` 自动注入顶部 `.code-header`（左侧从 `figure.classList` 提取并规范化语言标签如 `bash`、`python`、`yaml`、`code`，右侧渲染 `<button type="button" class="code-copy-btn" aria-label="复制代码">复制</button>`）；
+   - 点击按钮仅提取 `td.code pre`（或代码块 `pre`）纯代码文本写入剪贴板（含 `navigator.clipboard` 与 `execCommand` 降级），按钮切换为 `data-copied="true"`（「已复制」）并在 2 秒后恢复。
+2. 处理首页 Hero 像素头像透明底：
+   - 从 `source/img/avatar.jpg` 剥离外围灰白棋盘格背景生成带 Alpha 透明通道的 `source/img/avatar.png`，并在 `themes/maupassant/_config.yml` 将 `info.avatar` 更新为 `/img/avatar.png`。
+3. 新增自定义 404 页面与 Workers Assets 路由配置：
+   - 新增 `source/404.md`（生成 `public/404.html`，关闭评论框，提供清晰的 404 提示与返回首页/归档快捷按钮，复用全站三态主题）；
+   - 在 `wrangler.jsonc` 的 `assets` 中补充 `"not_found_handling": "404-page"`。
+4. 新增 `tests/copycode.test.js`（测试语言名解析、顶部栏幂等挂载、纯代码提取不含行号、复制状态切换）并扩展 `tests/theme-build.test.js`（校验 `public/404.html`、`public/img/avatar.png` PNG 签名及移除 `toastr` 外链）。
+
+### 可观察结果与验收标准
+- 文章页所有代码块均带现代顶部语言角标与一键复制按钮，复制结果不含左侧行号；
+- 首页头像在亮/暗模式下边缘干净透明无棋盘格；访问不存在路径时渲染主题一致的 `404.html`。
+
+### 验证命令与预期结果
+- `npm run build && npm test` → 退出码 `0`。
+
+---
+
+## Milestone 8：文章详情页大屏右侧 Sticky 浮动目录（TOC）+ 窄屏保留顶部折叠目录
+
+### 子任务（Subtasks）
+1. 升级 `themes/maupassant/layout/post.pug` 与 `themes/maupassant/source/css/style.scss`：
+   - 当文章存在二级/三级标题时，保留正文上方 `<details class="article-toc">` 供窄屏/平板（`<1200px`）折叠浏览；
+   - 新增右侧浮动目录容器 `<aside class="article-toc-rail" aria-label="文章目录">`，在桌面宽屏（`>=1200px`）下保持正文主体居中阅读宽度不变，在正文右侧以 `position: sticky; top: 84px` 悬浮展示目录，并在宽屏下自动隐藏正文内的重复折叠框；
+   - 为正文 `h2, h3, h4` 增加 `scroll-margin-top: 76px`，防止锚点跳转被 61px 吸顶导航栏遮挡。
+2. 新增轻量零依赖脚本 `themes/maupassant/source/js/toc-spy.js`（并在 `after_footer.pug` 引入，支持 Node CommonJS 导出）：
+   - 基于滚动位置 / `IntersectionObserver` 实时计算当前阅读小节，高亮右侧浮动目录中对应的 `.is-active` 链接并自动保持激活项在目录滚动视口内。
+3. 新增 `tests/toc-spy.test.js`（验证章节激活态边界计算）并在 `tests/theme-build.test.js` 校验双形态目录结构与脚本引入。
+
+### 可观察结果与验收标准
+- 宽屏阅读长文时右侧目录常驻跟随并高亮当前章节，窄屏自动回退为顶部清爽折叠框，互不干扰。
+
+### 验证命令与预期结果
+- `npm run build && npm test` → 退出码 `0`。
+
+---
+
+## Milestone 9：构建期本地 `search.json` + 站内即时秒搜浮层 + 首页分类专栏胶囊筛选
+
+### 子任务（Subtasks）
+1. 新增纯 Node 内置逻辑的检索与分类聚合工具 `tools/search-index.js` 及 Hexo 生成器 `scripts/local-search-generator.js`：
+   - 在 `hexo generate` 时自动产出 `public/search.json`；
+   - 每条记录包含 `title`、`url`、`date`、`readingMinutes`、`wordCountLabel`、`category`（优先取 frontmatter `categories`，缺省按标题/标签规则自动归入 `AI Agent`、`Cloudflare 与网络`、`后端与架构`、`海外金融与生活`、`独立开发与工具`）、`tags`、`excerpt` 与清洗后的纯文本 `searchText`；
+   - 严格保证不输出 `notion_id`、`notion_hash` 等内部字段；同时注册 Hexo Helper `site_category_pills(site)` 与 `post_resolved_category(post)` 供首页模板直出分类胶囊与卡片分类徽章。
+2. 升级顶栏站内即时搜索（`themes/maupassant/layout/base.pug` + `themes/maupassant/source/js/local-search.js` + `style.scss`）：
+   - 将原 `https://www.google.com/search` 外跳表单替换为站内即时搜索组件（保留简洁顶栏搜索框，支持 `/` 或 `Cmd/Ctrl+K` 聚焦、首次交互懒加载并缓存 `/search.json`、即时匹配标题/正文/分类/标签、下拉浮层高亮展示匹配条目、支持 `↑/↓/Enter/Escape` 键盘导航与无结果友好提示）。
+3. 升级首页 `themes/maupassant/layout/index.pug` 技术专栏胶囊筛选：
+   - 在首页文章流顶部渲染分类胶囊栏（`全部 38` + 各专栏名称与篇数）；
+   - 点击分类胶囊即时筛选全站对应专栏文章并渲染同款 `.post-card`（自动联动 `views.js` 批量拉取 D1 阅读量并隐藏分页器），点击「全部」或重置即刻恢复默认分页视图；
+   - 将 `themes/maupassant/_config.yml` 中 `version` 递增至 `2.1.0` 刷新静态资源缓存。
+4. 新增 `tests/search-index.test.js`（覆盖索引构建、隐私字段过滤、缺省分类归类、关键词多词匹配与分类筛选纯函数）并更新 `tests/theme-build.test.js` 全量构建断言，执行 `npm run build && npm test` 与本地浏览器实机核验。
+
+### 可观察结果与验收标准
+- 顶栏搜索框输入任意中英文关键词（如 `Agent`、`RDS`、`Cloudflare`）毫秒级下拉展示全部匹配文章，不再外跳 Google；
+- 首页可一键按技术专栏胶囊过滤全量 38 篇文章，`public/search.json` 零隐私泄露，`npm run build && npm test` 100% 通过。
 
 ### 验证命令与预期结果
 - `npm run build && npm test` → 退出码 `0`。
