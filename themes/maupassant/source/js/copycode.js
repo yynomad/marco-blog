@@ -153,6 +153,23 @@
           figure.className ||
           '';
         var lang = resolveCodeLanguage(classAttr);
+        var figcaption =
+          typeof figure.querySelector === 'function'
+            ? figure.querySelector('figcaption')
+            : null;
+        var captionText = figcaption
+          ? String(figcaption.textContent || '').trim()
+          : '';
+        if (
+          captionText &&
+          captionText.toLowerCase() !== 'text' &&
+          captionText.toLowerCase() !== lang
+        ) {
+          lang = lang + ' · ' + captionText;
+        }
+        if (figcaption && figcaption.style) {
+          figcaption.style.display = 'none';
+        }
 
         var header = doc.createElement('div');
         header.className = 'code-header';

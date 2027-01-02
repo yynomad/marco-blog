@@ -6,6 +6,10 @@ figure.highlight {
 
   &.has-code-header {
     padding-top: 0 !important;
+
+    > figcaption {
+      display: none;
+    }
   }
 }
 

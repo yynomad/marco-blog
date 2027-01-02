@@ -60,7 +60,8 @@
 - M7 提交：`7eb8461`（或 M7 提交 `feat(theme): add zero-dep code header/copy button, transparent avatar, and custom 404 page`）
 - M8 提交：`994093a`（或 M8 提交 `feat(theme): add desktop sticky TOC rail with scroll-spy while keeping mobile collapsible TOC`）
 - M9 提交：`5f6f95c`（`feat(search): add local search.json generator, instant search dropdown, and homepage category pills`）
-- 头像同名资源防覆盖修复提交：the commit containing this record（`fix(theme): use /img/mario-avatar.png to prevent theme default avatar override`）
+- 头像同名资源防覆盖修复提交：`ea557ef`（`fix(theme): use /img/mario-avatar.png to prevent theme default avatar override`）
+- `plain text` 代码块冗余副标题收敛提交：the commit containing this record（`fix(theme): absorb Hexo code fence figcaption into unified code-header`）
 
 ## 6. 运行与验证说明（Run Instructions）
 
