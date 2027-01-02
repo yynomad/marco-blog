@@ -20,10 +20,10 @@
     3. 将 `after_footer.pug` 中 `fancybox` 脚本由无序 `async` 改为有序 `defer`，消除控制台初始化时序报错。
 - **待完成工作（Phase 2）**：无（M4–M6 全部完成）。
 - **待完成工作（Phase 3）**：
-  - [ ] **M7**：代码块顶部语言栏与零依赖一键复制 + 透明底像素头像与自定义 404 页
+  - [x] **M7**：代码块顶部语言栏与零依赖一键复制 + 透明底像素头像与自定义 404 页
   - [ ] **M8**：文章详情页大屏右侧 Sticky 浮动目录（TOC）+ 窄屏保留顶部折叠目录
   - [ ] **M9**：构建期本地 `search.json` + 站内即时秒搜浮层 + 首页分类专栏胶囊筛选
-- **当前阻塞项（Blockers）**：无（等待用户确认更新后的 Phase 3 规划文档）。
+- **当前阻塞项（Blockers）**：无。
 
 ## 3. 已确认范围与执行授权状态
 
@@ -40,6 +40,7 @@
 - M2 构建与测试：`npm ci && npm run build && npm test` → Hexo 静态构建零错误通过，49/49 测试通过。
 - M3 全量回归验证：`npm run build && npm test` → Hexo 生成 92 个静态文件零错误通过，`node:test` 全量 **50/50** 用例全部通过。
 - Phase 2（M4–M6）全量回归验证：`npm run build && npm test` → Hexo 生成 90 个静态文件（归档合并为单页全量展示）零错误通过，`node:test` 全量 **53/53** 用例全部通过。
+- Phase 3 M7 验证：`npm run build && npm test` → 零错误通过，`node:test` **57/57** 用例全部通过（含 `copycode.test.js` 纯代码提取与复制交互测试、`avatar.png` RGBA 通道校验、`404.html` 产物校验）。
 
 ## 5. 相关提交（Related Commits）
 
@@ -53,7 +54,8 @@
 - `72f8960`：`feat(theme): add homepage profile hero, post cards, and reading time stats`
 - `8915198`：`feat(theme): redesign archive overview timeline and article reading page`
 - `b1bdc3c`：`feat(theme): switch theme control to dropdown menu and disable about comments`
-- Phase 3 规划文档更新提交：the commit containing this record (`docs: add Phase 3 plan for code copy bar, sticky TOC, local search/categories, 404, and transparent avatar`)
+- `6e9c360`：`docs: add Phase 3 plan for code copy bar, sticky TOC, local search/categories, 404, and transparent avatar`
+- M7 提交：the commit containing this record (`feat(theme): add zero-dep code header/copy button, transparent avatar, and custom 404 page`)
 
 ## 6. 运行与验证说明（Run Instructions）
 

@@ -112,4 +112,21 @@ test('generated homepage and post pages embed head FOUC guard, three-state heade
   // About page stays clean without Giscus comment box
   const aboutHtml = fs.readFileSync(path.join(publicDir, 'about', 'index.html'), 'utf8');
   assert.doesNotMatch(aboutHtml, /id=["']giscus-comments["']/);
+
+  // M7: Transparent PNG avatar, zero-dependency copycode (no unpkg toastr/clipboard), and custom 404 page
+  assert.match(indexHtml, /\/img\/avatar\.png/);
+  const avatarPng = fs.readFileSync(path.join(publicDir, 'img', 'avatar.png'));
+  assert.equal(avatarPng.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(avatarPng[25], 6, 'expected RGBA colorType=6 transparent PNG avatar');
+
+  assert.doesNotMatch(postHtml, /unpkg\.com\/toastr/);
+  assert.doesNotMatch(postHtml, /unpkg\.com\/clipboard/);
+  const copyCss = fs.readFileSync(path.join(publicDir, 'css', 'copycode.css'), 'utf8');
+  assert.match(copyCss, /\.code-header\b/);
+  assert.match(copyCss, /\.code-copy-btn\b/);
+
+  const notFoundHtml = fs.readFileSync(path.join(publicDir, '404.html'), 'utf8');
+  assert.match(notFoundHtml, /class=["'][^"']*not-found-panel[^"']*["']/);
+  assert.match(notFoundHtml, /返回博客首页/);
+  assert.doesNotMatch(notFoundHtml, /id=["']giscus-comments["']/);
 });
