@@ -59,7 +59,8 @@
 - `6e9c360`：`docs: add Phase 3 plan for code copy bar, sticky TOC, local search/categories, 404, and transparent avatar`
 - M7 提交：`7eb8461`（或 M7 提交 `feat(theme): add zero-dep code header/copy button, transparent avatar, and custom 404 page`）
 - M8 提交：`994093a`（或 M8 提交 `feat(theme): add desktop sticky TOC rail with scroll-spy while keeping mobile collapsible TOC`）
-- M9 提交：the commit containing this record (`feat(search): add local search.json generator, instant search dropdown, and homepage category pills`)
+- M9 提交：`5f6f95c`（`feat(search): add local search.json generator, instant search dropdown, and homepage category pills`）
+- 头像同名资源防覆盖修复提交：the commit containing this record（`fix(theme): use /img/mario-avatar.png to prevent theme default avatar override`）
 
 ## 6. 运行与验证说明（Run Instructions）
 
@@ -72,5 +73,5 @@ npm run server
 
 ## 7. 下一步（Next Steps）
 
-1. 本地已可通过 `npx hexo server -p 4000` 实机预览 Phase 3 全套体验（透明底头像、技术专栏胶囊无刷新过滤、顶栏站内秒搜、文章页代码块顶部语言栏与一键复制、大屏右侧 Sticky 浮动目录及自定义 `404.html`）。
+1. 本地建议使用与生产环境一致的 `npm run preview`（或 `npx wrangler dev --port 4000`）预览 Phase 3 全套体验（真透明像素马里奥头像 `/img/mario-avatar.png`、技术专栏胶囊无刷新过滤、顶栏站内秒搜、文章页代码块顶部语言栏与一键复制、大屏右侧 Sticky 浮动目录、自定义 `404.html` 及本地 D1 `/api/views` 阅读量接口）。
 2. 用户确认本地预览效果满意后，可执行 `git push origin main`（或 `npm run deploy`）发布至 `https://blog.heyyao.com/` 并通过 `?v=2.1.0` 自动刷新缓存。

@@ -114,8 +114,8 @@ test('generated homepage and post pages embed head FOUC guard, three-state heade
   assert.doesNotMatch(aboutHtml, /id=["']giscus-comments["']/);
 
   // M7: Transparent PNG avatar, zero-dependency copycode (no unpkg toastr/clipboard), and custom 404 page
-  assert.match(indexHtml, /\/img\/avatar\.png/);
-  const avatarPng = fs.readFileSync(path.join(publicDir, 'img', 'avatar.png'));
+  assert.match(indexHtml, /\/img\/mario-avatar\.png/);
+  const avatarPng = fs.readFileSync(path.join(publicDir, 'img', 'mario-avatar.png'));
   assert.equal(avatarPng.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   assert.equal(avatarPng[25], 6, 'expected RGBA colorType=6 transparent PNG avatar');
 

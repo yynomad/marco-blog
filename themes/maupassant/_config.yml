@@ -140,7 +140,7 @@ widgets: ## Seven widgets in sidebar provided: search, info, category, tag, rece
   - recent_comments
 
 info:
-  avatar: /img/avatar.png
+  avatar: /img/mario-avatar.png
   discription: To be a better man.
   outlinkitem:
     - name: twitter
